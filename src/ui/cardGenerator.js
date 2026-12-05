@@ -11,7 +11,7 @@ export const APP_URL = (() => {
   try {
     const u = new URL('./', location.href);
     return u.origin + u.pathname;
-  } catch { return 'https://meusestudos.github.io/Modo-Ave/'; }
+  } catch { return 'https://meusestudos.github.io/ModoAve/'; }
 })();
 
 const BIOME_SKY = {

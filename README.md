@@ -6,7 +6,7 @@
 
 O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e descoberta da avifauna. Você responde a um quiz rápido de personalidade, descobre qual das **81 espécies** combina com você (com um relatório em tom de meme, green flags e red flags), e o app cria uma **arte fundindo sua selfie com a ave**, usando IA generativa que roda **no seu próprio aparelho**, sem servidor.
 
-**Acesse:** https://meusestudos.github.io/Modo-Ave/
+**Acesse:** https://meusestudos.github.io/ModoAve/
 **Instale:** no celular, abra o link e toque em "Instalar app" ou "Adicionar à tela inicial".
 
 > **Onde ficam os dados salvos?** Só no aparelho de quem usa, dentro do armazenamento do navegador. Não existe servidor, cadastro, login nem nuvem.
@@ -212,8 +212,8 @@ Todo o código está comentado em português brasileiro.
 ## Rodar localmente
 
 ```bash
-git clone https://github.com/MeusEstudos/Modo-Ave.git
-cd Modo-Ave
+git clone https://github.com/MeusEstudos/ModoAve.git
+cd ModoAve
 python3 -m http.server 8000     # ou: npx serve .
 # abra http://localhost:8000
 ```
