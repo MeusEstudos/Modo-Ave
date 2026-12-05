@@ -1,5 +1,7 @@
 # Modo Ave 🪶
 
+![Modo Ave: descubra qual ave habita em você](og-thumbnail-v2.png)
+
 > **Descubra qual ave habita em você.** E dê risada no caminho.
 
 O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e descoberta da avifauna. Você responde a um quiz rápido de personalidade, descobre qual das **81 espécies** combina com você (com um relatório em tom de meme, green flags e red flags), e o app cria uma **arte fundindo sua selfie com a ave**, usando IA generativa que roda **no seu próprio aparelho**, sem servidor.
@@ -121,7 +123,7 @@ index.html                   telas do app, meta tags PWA e Open Graph
 manifest.json                configuração de instalação (standalone, portrait, ícones, atalhos)
 sw.js                        service worker: cache offline
 favicon.svg                  ícone vetorial (metade pessoa, metade arara)
-icons/  og-thumbnail.png     ícones PNG e imagem social, gerados a partir do SVG
+icons/  og-thumbnail-v2.png     ícones PNG e imagem social, gerados a partir do SVG
 assets/birds/*.webp          fotos embutidas das aves (licenças livres)
 fonts/  vendor/              fontes e bibliotecas locais
 src/

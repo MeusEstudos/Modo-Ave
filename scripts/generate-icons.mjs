@@ -2,7 +2,7 @@
  * Gera os ícones PNG do PWA e a thumbnail social a partir do favicon.svg.
  * Uso: node scripts/generate-icons.mjs   (requer Playwright + Chromium)
  * Saída: icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-512.png,
- *        icons/apple-touch-icon.png (180), og-thumbnail.png (1200×630)
+ *        icons/apple-touch-icon.png (180), og-thumbnail-v2.png (1200×630)
  */
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -64,6 +64,6 @@ p{position:absolute;left:84px;top:390px;margin:0;font-size:28px;opacity:.9;max-w
 <p>Quiz de personalidade · 81 espécies · arte com IA local · 100% offline</p>
 <img class="logo" src="${svgUrl}">
 <svg class="canopy" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 170V90q70-50 150-10t170-20q100-40 190 20t180-10q90-30 170 20t180-10q70-20 160 10V170Z" fill="#0B2A1F" opacity=".9"/></svg>
-</div>`, 1200, 630, 'og-thumbnail.png');
+</div>`, 1200, 630, 'og-thumbnail-v2.png');
 
 await browser.close();
