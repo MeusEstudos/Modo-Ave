@@ -126,7 +126,7 @@
         <div class="quiz__stage" id="quizStage" aria-live="polite"></div>
         <div class="quiz__save">
           <button class="btn btn--ghost" id="quizSaveLater"><i data-icon="bookmark"></i> Salvar e continuar depois</button>
-          <p class="muted small" id="quizAutosave">Seu progresso é salvo automaticamente neste aparelho a cada resposta.</p>
+          <p class="muted small" id="quizAutosave">Seu progresso é salvo automaticamente a cada resposta, só neste aparelho (localStorage do navegador). <a href="#dados">Ver onde</a></p>
         </div>
       </div>
     </section>
@@ -250,6 +250,18 @@
         <h2>Seus dados, sem mistério</h2>
         <p class="muted">O Modo Ave não tem servidor, cadastro, login, anúncios nem rastreadores. Tudo o que o app guarda fica <b>neste navegador, neste aparelho</b>. Abaixo está cada lugar usado, com o tamanho atual.</p>
       </div>
+      <!-- Resumo direto: o que a pessoa cadastra/salva e em que lugar fica -->
+      <div class="card glass where">
+        <h3><i data-icon="lock"></i> Onde seus dados são salvos</h3>
+        <ul class="where__list">
+          <li><b>Personalidades salvas</b> (respostas, ave, % de afinidade, categoria e arte final): no <b>IndexedDB</b> do navegador, banco <code>modo-ave</code>, tabela <code>results</code>.</li>
+          <li><b>Quizzes pausados</b> ("Salvar e continuar depois"): no <b>localStorage</b> do navegador, chave <code>modo-ave.quiz-progress.v1</code>.</li>
+          <li><b>Modelo de IA baixado</b>: no <b>OPFS</b> (sistema de arquivos privado do navegador), pasta <code>modo-ave-sd-turbo</code>.</li>
+          <li><b>Sua selfie</b>: em lugar nenhum. Fica só na memória enquanto a arte é criada.</li>
+          <li><b>Servidor, nuvem ou conta</b>: não existem. Nada do que você responde ou salva é enviado para a internet.</li>
+        </ul>
+        <p class="muted small" style="margin:8px 0 0">Esses dados ficam presos a este navegador e a este aparelho: não aparecem em outro celular nem em outro navegador, e somem se você limpar os dados do site ou desinstalar o app.</p>
+      </div>
       <div class="card glass">
         <h3>Onde cada coisa fica guardada</h3>
         <div id="storageReport"><p class="muted small">Medindo…</p></div>
@@ -273,6 +285,12 @@
         </div>
       </div>
     </section>
+    <!-- Rodapé presente em todas as telas: lembra onde ficam os dados -->
+    <footer class="app-footer">
+      <i data-icon="lock"></i>
+      <span>Seus dados ficam salvos só neste aparelho, no armazenamento do navegador (IndexedDB e localStorage). Sem cadastro e sem servidor.</span>
+      <a href="#dados">Ver onde</a>
+    </footer>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

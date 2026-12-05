@@ -63,6 +63,8 @@ async function route() {
   if (name === 'report' && !param && !state.art) name = 'home';
   if (name !== 'photo') stopCamera();
   for (const s of SCREENS) $(`#screen-${s}`).hidden = s !== name;
+  // O rodapé de privacidade some na própria tela de dados e durante a geração da arte
+  $('.app-footer').hidden = ['dados', 'generating'].includes(name);
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (name === 'quiz') startQuiz(param);
   if (name === 'home') renderResumeBanner();
@@ -237,7 +239,7 @@ $('#quizBack').addEventListener('click', () => {
 $('#quizSaveLater').addEventListener('click', () => {
   if (state.answers.length) storeProgress(state.category, { answers: state.answers.slice(), qIndex: state.qIndex });
   delete $('#quizStage').dataset.active;
-  toast(state.answers.length ? 'Progresso salvo! É só voltar quando quiser.' : 'Nada respondido ainda, mas a categoria fica te esperando.');
+  toast(state.answers.length ? 'Progresso salvo neste aparelho (localStorage do navegador). É só voltar quando quiser.' : 'Nada respondido ainda, mas a categoria fica te esperando.');
   location.hash = '#home';
 });
 
@@ -473,6 +475,7 @@ async function renderReport(saved = null) {
           <button class="btn btn--ghost" id="downloadBtn">${ic('download')} Baixar PNG</button>
           ${saved ? '<button class="btn btn--danger" id="deleteBtn">Excluir</button>' : '<button class="btn btn--primary" id="saveBtn">' + ic('save') + ' Salvar nas minhas personalidades</button>'}
         </div>
+        <p class="muted small">${saved ? 'Este resultado está salvo só neste aparelho, no IndexedDB do navegador.' : 'Ao salvar, o resultado e a arte ficam só neste aparelho, no IndexedDB do navegador. Nada vai para servidor.'} <a href="#dados">Ver onde</a></p>
       </div>
     </div>
     <div class="report__right">
@@ -544,7 +547,7 @@ async function renderReport(saved = null) {
       const rec = await saveResult({ ...data, answers: state.answers.slice(), artBlob, settings: state.settings });
       state.savedId = rec.id;
       btn.innerHTML = ic('check') + ' Salvo';
-      toast('Salvo em Minhas personalidades aviárias!');
+      toast('Salvo em Minhas personalidades aviárias, só neste aparelho (IndexedDB do navegador).', 3600);
     });
   }
   drawCardPreview(bird, data.compat);

@@ -9,6 +9,14 @@ O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e
 **Acesse:** https://meusestudos.github.io/Modo-Ave/
 **Instale:** no celular, abra o link e toque em "Instalar app" ou "Adicionar à tela inicial".
 
+> **Onde ficam os dados salvos?** Só no aparelho de quem usa, dentro do armazenamento do navegador. Não existe servidor, cadastro, login nem nuvem.
+> - **Personalidades salvas** (respostas, ave, % de afinidade, categoria e arte final): **IndexedDB**, banco `modo-ave`, tabela `results`.
+> - **Quizzes pausados** ("Salvar e continuar depois"): **localStorage**, chave `modo-ave.quiz-progress.v1`.
+> - **Modelo de IA** (opcional): **OPFS**, pasta `modo-ave-sd-turbo`.
+> - **Selfie:** não é salva em lugar nenhum; fica só na memória enquanto a arte é criada.
+>
+> Dentro do app, isso aparece na tela **"Seus dados"** (ícone de escudo no topo), no rodapé de todas as telas e ao lado dos botões de salvar. Detalhes completos em [Privacidade: onde cada dado fica](#privacidade-onde-cada-dado-fica).
+
 ---
 
 ## Sumário
@@ -80,6 +88,20 @@ O Modo Ave **não tem servidor, cadastro, login, anúncios nem rastreadores**. T
 **O que nunca sai do aparelho:** a selfie (processada só na memória e descartada), as respostas e os resultados.
 **O que o app baixa:** os próprios arquivos (GitHub Pages), o modelo de IA (Hugging Face, só sob pedido) e, se necessário, fotos livres da Wikipédia/Wikimedia. Nenhum desses pedidos envia dados da pessoa.
 **Compartilhar:** o cartão só sai quando a pessoa toca em "Compartilhar" e escolhe o destino.
+
+### Onde o app avisa isso para a pessoa
+
+- **Tela "Seus dados"** (ícone de escudo no topo): resumo de onde cada dado é salvo, tamanho real de cada armazenamento e botões para apagar.
+- **Rodapé de todas as telas:** "Seus dados ficam salvos só neste aparelho…", com link para a tela de dados.
+- **Na hora de salvar:** o relatório, o botão "Salvar e continuar depois" do quiz e as mensagens de confirmação dizem onde o dado foi guardado (IndexedDB ou localStorage).
+- **Tela inicial e Minhas personalidades aviárias:** link "Veja onde cada dado é guardado".
+
+### Como conferir ou apagar
+
+- **No app:** tela "Seus dados" › "Apagar minhas personalidades salvas" ou "Apagar tudo".
+- **No navegador (computador):** DevTools › Application › Storage mostra o IndexedDB `modo-ave`, o localStorage e o OPFS.
+- **No celular:** Configurações do navegador › Configurações do site › Modo Ave › Limpar dados (ou desinstalar o app).
+- Como tudo fica preso ao navegador, os dados **não passam de um aparelho para outro** e somem se os dados do site forem limpos.
 **Apagar:** a tela "Seus dados" apaga só os resultados ou tudo (resultados, modelo, caches e service worker).
 
 ## Tecnologias utilizadas

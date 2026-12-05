@@ -313,3 +313,13 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .contexts li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border); font-size: .9rem; }
 .contexts li span { flex: 1; color: var(--ink-soft); }
 .contexts .ico { color: var(--leaf); }
+
+/* ───────── Transparência: onde os dados ficam ───────── */
+.app-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 28px auto 8px; padding: 12px 14px; max-width: 760px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--ink-soft); backdrop-filter: blur(12px); }
+.app-footer span { flex: 1; min-width: 200px; }
+.app-footer .ico { color: var(--leaf); }
+.app-footer a { font-weight: 700; color: var(--leaf); }
+.where { border: 1px solid var(--leaf); }
+.where h3 { display: flex; align-items: center; gap: 8px; color: var(--leaf); }
+.where__list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
+.where code, .app-footer code { font-size: .82em; background: rgba(46, 125, 91, .1); padding: 1px 5px; border-radius: 6px; }
