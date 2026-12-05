@@ -1,0 +1,158 @@
+/**
+ * Motor do Quiz de Personalidade e Comportamento.
+ * - 10 perguntas situacionais, 4 respostas cada.
+ * - Cada resposta soma pesos (−2 a +2) nos 5 eixos:
+ *   [Sociabilidade, Energia/Ritmo, Exploração, Estratégia, Expressividade].
+ * - O vetor do usuário é normalizado para 0–10 e comparado a cada ave por
+ *   Distância Euclidiana (ranking) + Similaridade de Cosseno (desempate/refino).
+ */
+import { AXES } from '../db/birdsDatabase.js';
+
+export const QUESTIONS = [
+  {
+    q: 'É sábado de manhã e o dia está livre. O que você faz?', icon: '☀️',
+    a: [
+      { t: 'Chamo a turma para um programa coletivo', w: [2, 1, 0, 1, 1] },
+      { t: 'Saio sozinho(a) para explorar um lugar onde nunca fui', w: [-1, 1, 2, 1, 0] },
+      { t: 'Fico em casa com um livro, um café e silêncio', w: [-2, -2, -1, -1, -1] },
+      { t: 'Organizo a casa e planejo a semana', w: [0, 0, -2, -2, -1] }
+    ]
+  },
+  {
+    q: 'Num trabalho em grupo, seu papel natural é…', icon: '🤝',
+    a: [
+      { t: 'Quem anima e une a equipe', w: [2, 1, 0, 1, 2] },
+      { t: 'Quem analisa e propõe o plano', w: [0, 0, 0, -2, -1] },
+      { t: 'Quem executa rápido e resolve', w: [0, 2, 0, 1, 0] },
+      { t: 'Quem observa e dá a sugestão certeira no final', w: [-1, -1, 0, -1, -1] }
+    ]
+  },
+  {
+    q: 'Surgiu um problema inesperado. Você…', icon: '⚡',
+    a: [
+      { t: 'Confia no instinto e age na hora', w: [0, 1, 0, 2, 1] },
+      { t: 'Para, coleta informações e analisa', w: [0, -1, 0, -2, -1] },
+      { t: 'Pede a opinião de pessoas de confiança', w: [2, 0, 0, 0, 1] },
+      { t: 'Testa várias soluções até uma funcionar', w: [0, 2, 1, 1, 0] }
+    ]
+  },
+  {
+    q: 'Sua viagem dos sonhos é…', icon: '🧭',
+    a: [
+      { t: 'Mochilão sem roteiro por vários países', w: [1, 1, 2, 2, 1] },
+      { t: 'Uma cabana isolada no meio da natureza', w: [-2, -2, 0, 0, -1] },
+      { t: 'Voltar àquele lugar especial de sempre', w: [0, -1, -2, -1, 0] },
+      { t: 'Um festival numa cidade cheia de gente e cultura', w: [2, 2, 1, 1, 2] }
+    ]
+  },
+  {
+    q: 'Numa festa, você geralmente…', icon: '🎶',
+    a: [
+      { t: 'Está no centro da roda, contando histórias', w: [2, 1, 0, 1, 2] },
+      { t: 'Conversa a fundo com uma ou duas pessoas', w: [-1, -1, 0, -1, 0] },
+      { t: 'Dança a noite inteira', w: [1, 2, 0, 2, 2] },
+      { t: 'Observa o ambiente e sai mais cedo', w: [-2, -1, 0, -1, -2] }
+    ]
+  },
+  {
+    q: 'Como você costuma expressar o que sente?', icon: '💬',
+    a: [
+      { t: 'Falo tudo, na hora, com intensidade', w: [0, 1, 0, 1, 2] },
+      { t: 'Mostro com atitudes, não com palavras', w: [0, 0, 0, -1, -1] },
+      { t: 'Através da arte: música, escrita, imagens', w: [-1, 0, 0, 1, 1] },
+      { t: 'Guardo para mim até entender bem', w: [-1, -1, 0, -2, -2] }
+    ]
+  },
+  {
+    q: 'Qual ritmo de vida combina mais com você?', icon: '🌀',
+    a: [
+      { t: 'Intenso: muitos projetos ao mesmo tempo', w: [0, 2, 1, 1, 1] },
+      { t: 'Constante: um passo por vez, sem pressa', w: [0, -2, -1, -1, 0] },
+      { t: 'Variável: depende da inspiração do dia', w: [0, 0, 1, 2, 0] },
+      { t: 'Calmo, com longas pausas para contemplar', w: [-1, -2, 0, 0, -1] }
+    ]
+  },
+  {
+    q: 'O que mais enche você de orgulho?', icon: '🏆',
+    a: [
+      { t: 'Minhas amizades e minha família', w: [2, 0, -1, 0, 1] },
+      { t: 'O que construí com esforço e paciência', w: [0, 1, -2, -2, 0] },
+      { t: 'Os lugares e experiências que já vivi', w: [0, 1, 2, 1, 1] },
+      { t: 'O que aprendi e entendi sobre o mundo', w: [-1, -1, 0, -2, -1] }
+    ]
+  },
+  {
+    q: 'Surge a chance de mudar de cidade amanhã. Você sente…', icon: '🗺️',
+    a: [
+      { t: 'Empolgação total! Já estou fazendo as malas', w: [0, 1, 2, 2, 1] },
+      { t: 'Um frio na barriga, mas eu iria', w: [0, 0, 1, 0, 0] },
+      { t: 'Prefiro ficar onde tenho raízes', w: [1, -1, -2, -1, 0] },
+      { t: 'Faria uma lista de prós e contras antes', w: [0, 0, 0, -2, -1] }
+    ]
+  },
+  {
+    q: 'Escolha um cenário para estar agora:', icon: '🌿',
+    a: [
+      { t: 'Topo de uma montanha, vento no rosto', w: [-1, 0, 2, 0, 0] },
+      { t: 'Floresta silenciosa ao amanhecer', w: [-2, -1, 0, -1, -1] },
+      { t: 'Praia cheia num dia de sol', w: [2, 1, 0, 1, 2] },
+      { t: 'Margem de um rio, observando a água', w: [-1, -2, -1, -1, -1] }
+    ]
+  }
+];
+
+/** Máximo absoluto possível por eixo (para normalizar 0–10). */
+const MAX_ABS = AXES.map((_, k) =>
+  QUESTIONS.reduce((s, q) => s + Math.max(...q.a.map((o) => Math.abs(o.w[k]))), 0)
+);
+
+/** Calcula o vetor do usuário (0–10) a partir dos índices das respostas. */
+export function computeUserVector(answers) {
+  const sum = [0, 0, 0, 0, 0];
+  answers.forEach((ai, qi) => {
+    const opt = QUESTIONS[qi]?.a[ai];
+    if (opt) opt.w.forEach((w, k) => { sum[k] += w; });
+  });
+  return sum.map((s, k) => {
+    // Amplifica levemente para usar melhor a escala (respostas reais raramente atingem o extremo)
+    const n = Math.max(-1, Math.min(1, (s / MAX_ABS[k]) * 2.4));
+    return Math.round((5 + 5 * n) * 10) / 10;
+  });
+}
+
+const euclid = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+function cosineCentered(a, b) {
+  const ac = a.map((x) => x - 5), bc = b.map((x) => x - 5);
+  const dot = ac.reduce((s, x, i) => s + x * bc[i], 0);
+  const na = Math.hypot(...ac), nb = Math.hypot(...bc);
+  return na && nb ? dot / (na * nb) : 0;
+}
+
+/** % de compatibilidade (curva gaussiana sobre a distância + bônus de cosseno). */
+export function compatibility(user, bird) {
+  const d = euclid(user, bird);
+  const cos = cosineCentered(user, bird);
+  const base = Math.exp(-(d * d) / 70);
+  return Math.max(35, Math.min(99, Math.round(100 * (0.88 * base + 0.12 * (cos + 1) / 2))));
+}
+
+/**
+ * Encontra a ave principal e as 2 secundárias mais próximas.
+ * @returns {{ main: {bird, compat, distance}, secondary: Array<{bird, compat, distance}>, userVector }}
+ */
+export function matchBirds(userVector, birds) {
+  const ranked = birds.map((bird) => {
+    const distance = euclid(userVector, bird.vetor);
+    const cos = cosineCentered(userVector, bird.vetor);
+    return { bird, distance, score: distance - 0.6 * cos, compat: compatibility(userVector, bird.vetor) };
+  }).sort((a, b) => a.score - b.score);
+  return { main: ranked[0], secondary: ranked.slice(1, 3), userVector };
+}
+
+/** Rótulo textual de um eixo para exibir no relatório. */
+export function axisLabel(k, v) {
+  const a = AXES[k];
+  if (v >= 6.5) return a.high;
+  if (v <= 3.5) return a.low;
+  return 'Equilibrado';
+}

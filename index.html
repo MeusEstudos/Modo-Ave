@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Modo Ave — Descubra qual ave habita em você</title>
+  <meta name="description" content="Quiz de personalidade que revela sua ave interior entre 77 espécies, cria uma arte sua fundida com a ave usando IA local (WebGPU + SD-Turbo) e funciona 100% offline.">
+  <meta name="theme-color" content="#1E4D3B" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1922" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Modo Ave">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modo Ave">
+  <meta property="og:title" content="Modo Ave — Descubra qual ave habita em você">
+  <meta property="og:description" content="Responda ao quiz, conheça sua ave interior e gere uma arte com IA direto no seu celular, sem servidores.">
+  <meta property="og:image" content="https://meusestudos.github.io/Modo-Ave/og-thumbnail.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://meusestudos.github.io/Modo-Ave/">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Modo Ave — Descubra qual ave habita em você">
+  <meta name="twitter:description" content="Quiz de personalidade + arte com IA local, 100% offline.">
+  <meta name="twitter:image" content="https://meusestudos.github.io/Modo-Ave/og-thumbnail.png">
+
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="modulepreload" href="src/main.js">
+</head>
+<body>
+  <!-- Fundo vivo: céu, sol, copas em camadas (parallax) e aves em voo -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene__sky"></div>
+    <div class="scene__sun"></div>
+    <svg class="scene__flock" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2">
+        <path class="fly f1" d="M40 60 q10 -10 20 0 q10 -10 20 0"/>
+        <path class="fly f2" d="M120 40 q7 -7 14 0 q7 -7 14 0"/>
+        <path class="fly f3" d="M300 80 q9 -9 18 0 q9 -9 18 0"/>
+        <path class="fly f4" d="M220 30 q6 -6 12 0 q6 -6 12 0"/>
+      </g>
+    </svg>
+    <svg class="scene__canopy c3" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V160q60-70 130-30t140-40q70-50 150 10t150-20q90-60 170 10t160-30q80-40 150 20t150 0V300Z"/></svg>
+    <svg class="scene__canopy c2" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V190q80-60 160-10t160-30q90-50 170 20t170-10q80-40 160 20t180-20q60-20 200 30V300Z"/></svg>
+    <svg class="scene__canopy c1" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V230q70-50 150-10t170-20q100-40 190 20t180-10q90-30 170 20t180-10q70-20 160 10V300Z"/></svg>
+  </div>
+
+  <header class="topbar">
+    <a href="#home" class="brand" aria-label="Modo Ave — início">
+      <img src="favicon.svg" alt="" width="34" height="34">
+      <span>Modo <b>Ave</b></span>
+    </a>
+    <nav class="topbar__nav">
+      <a href="#diary" class="icon-btn" aria-label="Meu Diário de Aves" title="Meu Diário de Aves">
+        <svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M8 20a3 3 0 0 1-3-3"/><path d="M9 8h6M9 12h4"/></svg>
+      </a>
+      <a href="#setup" class="icon-btn" aria-label="IA Offline" title="IA Offline">
+        <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+        <span class="dot" id="aiDot" hidden></span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <!-- ───────── HOME ───────── -->
+    <section class="screen" id="screen-home" data-screen="home">
+      <div class="hero">
+        <p class="eyebrow">Quiz de personalidade · IA no seu aparelho</p>
+        <h1>Descubra qual <em>ave</em> habita em você</h1>
+        <p class="lead">10 perguntas rápidas, 77 espécies, um relatório de personalidade baseado em comportamento real — e uma arte sua fundida com a sua ave, criada direto no seu celular.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--xl" href="#quiz" id="startQuiz">Começar o quiz</a>
+          <a class="btn btn--ghost" href="#diary">Meu Diário</a>
+        </div>
+        <ul class="feature-list">
+          <li><span>🧭</span> 5 eixos de comportamento</li>
+          <li><span>🪶</span> 77 aves de 4 biomas e 4 grupos</li>
+          <li><span>⚡</span> IA local via WebGPU</li>
+          <li><span>📴</span> Funciona offline</li>
+        </ul>
+        <button class="btn btn--soft" id="installBtn" hidden>📲 Instalar o app</button>
+      </div>
+      <div class="hero__birds" id="heroBirds" aria-hidden="true"></div>
+    </section>
+
+    <!-- ───────── QUIZ ───────── -->
+    <section class="screen" id="screen-quiz" data-screen="quiz" hidden>
+      <div class="quiz">
+        <div class="quiz__top">
+          <button class="icon-btn" id="quizBack" aria-label="Pergunta anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress__bar" id="quizProgress"></div></div>
+          <span class="quiz__count" id="quizCount">1/10</span>
+        </div>
+        <div class="quiz__stage" id="quizStage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ───────── REVEAL ───────── -->
+    <section class="screen" id="screen-reveal" data-screen="reveal" hidden>
+      <div class="reveal" id="revealBox"></div>
+    </section>
+
+    <!-- ───────── PHOTO ───────── -->
+    <section class="screen" id="screen-photo" data-screen="photo" hidden>
+      <div class="card glass photo">
+        <h2>Sua selfie para a arte</h2>
+        <p class="muted">A foto nunca sai do seu aparelho. Centralize o rosto no oval.</p>
+        <div class="camera" id="cameraBox">
+          <video id="cameraVideo" playsinline muted autoplay></video>
+          <canvas id="photoPreview" hidden></canvas>
+          <div class="camera__oval" aria-hidden="true"></div>
+          <div class="camera__empty" id="cameraEmpty">
+            <span>📷</span>
+            <p>Abra a câmera ou envie uma foto</p>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn--primary" id="openCamera">Abrir câmera</button>
+          <button class="btn btn--primary" id="snapPhoto" hidden>📸 Capturar</button>
+          <label class="btn btn--ghost" for="photoFile">Enviar foto</label>
+          <input type="file" id="photoFile" accept="image/*" hidden>
+        </div>
+
+        <details class="tuning" id="tuning">
+          <summary>🎨 Ajuste artístico</summary>
+          <label class="slider">
+            <span>Intensidade da transformação <output id="strengthOut">0.55</output></span>
+            <input type="range" id="strength" min="0.35" max="0.75" step="0.05" value="0.55">
+            <small><span>Preserva o rosto</span><span>Mais ave</span></small>
+          </label>
+          <label class="slider">
+            <span>Passos de inferência (SD-Turbo) <output id="stepsOut">2</output></span>
+            <input type="range" id="steps" min="1" max="4" step="1" value="2">
+            <small><span>Mais rápido</span><span>Mais detalhado</span></small>
+          </label>
+        </details>
+
+        <div class="engine-pill" id="enginePill">Verificando hardware…</div>
+
+        <div class="row row--end">
+          <button class="btn btn--ghost" id="skipPhoto">Pular foto</button>
+          <button class="btn btn--accent" id="generateBtn" disabled>✨ Gerar minha arte</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── GENERATING ───────── -->
+    <section class="screen" id="screen-generating" data-screen="generating" hidden>
+      <div class="generating">
+        <div class="loader-bird" aria-hidden="true">
+          <svg viewBox="0 0 120 80"><path class="wing" d="M10 50 Q35 10 60 45 Q85 10 110 50" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+        </div>
+        <h2 id="genTitle">Criando sua arte…</h2>
+        <p class="muted" id="genStatus">Preparando…</p>
+        <div class="progress progress--thin"><div class="progress__bar" id="genProgress"></div></div>
+      </div>
+    </section>
+
+    <!-- ───────── REPORT ───────── -->
+    <section class="screen" id="screen-report" data-screen="report" hidden>
+      <article class="report" id="reportBox"></article>
+    </section>
+
+    <!-- ───────── DIARY ───────── -->
+    <section class="screen" id="screen-diary" data-screen="diary" hidden>
+      <div class="section-head">
+        <h2>Meu Diário de Aves</h2>
+        <p class="muted">Seus resultados ficam salvos só neste aparelho e funcionam offline.</p>
+      </div>
+      <div class="diary" id="diaryList"></div>
+    </section>
+
+    <!-- ───────── SETUP (IA OFFLINE) ───────── -->
+    <section class="screen" id="screen-setup" data-screen="setup" hidden>
+      <div class="section-head">
+        <h2>IA Offline</h2>
+        <p class="muted">Gerencie o modelo SD-Turbo que roda direto na GPU do seu aparelho.</p>
+      </div>
+      <div class="card glass">
+        <h3>Seu hardware</h3>
+        <dl class="hw" id="hwList"><dt>Status</dt><dd>Verificando…</dd></dl>
+        <p class="note" id="hwNote"></p>
+      </div>
+      <div class="card glass">
+        <h3>Modelo SD-Turbo (ONNX fp16)</h3>
+        <p class="muted small">Text Encoder, UNet, VAE Encoder/Decoder e Tokenizer são salvos no armazenamento privado do navegador (OPFS). Download único de ~2,6 GB — use Wi-Fi.</p>
+        <div class="dl">
+          <div class="dl__head"><strong id="dlLabel">—</strong><span id="dlNumbers">0 MB / 0 MB</span></div>
+          <div class="progress"><div class="progress__bar" id="dlProgress"></div></div>
+          <div class="dl__meta"><span id="dlSpeed"></span><span id="dlState"></span></div>
+          <ul class="dl__files" id="dlFiles"></ul>
+        </div>
+        <div class="row">
+          <button class="btn btn--primary" id="dlStart">Baixar modelo</button>
+          <button class="btn btn--ghost" id="dlPause" hidden>⏸ Pausar</button>
+          <button class="btn btn--danger" id="dlClear">Limpar cache do modelo</button>
+        </div>
+      </div>
+      <div class="card glass">
+        <h3>Imagens das aves (offline)</h3>
+        <p class="muted small" id="imgStatus">—</p>
+        <div class="row"><button class="btn btn--ghost" id="imgSync">Atualizar imagens</button></div>
+      </div>
+      <div class="card glass">
+        <h3>Sobre e créditos</h3>
+        <p class="small">Dados das espécies: listas fornecidas pela autora do projeto, enriquecidas com Wikiaves, Wikipédia, BirdLife/IUCN e ICMBio. Fotos: Wikimedia Commons (licenças livres, créditos abaixo). Ilustrações alternativas geradas localmente. IA: SD-Turbo (Stability AI) via ONNX Runtime Web.</p>
+        <details><summary>Créditos das fotos</summary><ul class="credits" id="creditsList"></ul></details>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p style="padding:2rem">O Modo Ave precisa de JavaScript ativado.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
