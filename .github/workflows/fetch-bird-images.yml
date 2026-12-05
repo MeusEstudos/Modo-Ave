@@ -1,0 +1,28 @@
+name: Embutir fotos das aves
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/fetch-bird-images.mjs', '.github/workflows/fetch-bird-images.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock sharp@0.34
+      - run: node scripts/fetch-bird-images.mjs
+      - name: Commit das imagens
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/birds src/db/birdImages.js
+          git diff --cached --quiet || git commit -m "Embute fotos livres das aves (WebP) com créditos"
+          git push
