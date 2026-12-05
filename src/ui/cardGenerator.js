@@ -213,7 +213,7 @@ function footer(ctx, w, y, h, compact = false) {
   } else {
     ctx.font = '600 26px "Plus Jakarta Sans"';
     ctx.globalAlpha = 0.75;
-    ctx.fillText('🪶  MODO AVE', tx, y + 62);
+    ctx.fillText('MODO AVE', tx, y + 62);
     ctx.globalAlpha = 1;
     ctx.font = '700 40px "Plus Jakarta Sans"';
     wrap(ctx, 'Descubra qual ave habita em você', maxW).forEach((l, i) => ctx.fillText(l, tx, y + 118 + i * 48));

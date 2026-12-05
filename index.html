@@ -88,13 +88,13 @@
           <a class="btn btn--ghost" href="#diary">Minhas personalidades</a>
         </div>
         <ul class="feature-list">
-          <li><span>🧭</span> 5 eixos de comportamento</li>
-          <li><span>🪶</span> 81 aves de 5 biomas e 4 grupos</li>
-          <li><span>⚡</span> IA local via WebGPU</li>
-          <li><span>📴</span> Funciona offline</li>
+          <li><span><i data-icon="compass"></i></span> 5 eixos de comportamento</li>
+          <li><span><i data-icon="feather"></i></span> 81 aves de 5 biomas e 4 grupos</li>
+          <li><span><i data-icon="zap"></i></span> IA local via WebGPU</li>
+          <li><span><i data-icon="offline"></i></span> Funciona offline</li>
         </ul>
-        <p class="small muted">🔒 Sem cadastro e sem servidor: suas fotos e resultados ficam só no seu aparelho. <a href="#dados">Veja onde cada dado é guardado</a>.</p>
-        <button class="btn btn--soft" id="installBtn" hidden>📲 Instalar o app</button>
+        <p class="small muted"><i data-icon="lock"></i> Sem cadastro e sem servidor: suas fotos e resultados ficam só no seu aparelho. <a href="#dados">Veja onde cada dado é guardado</a>.</p>
+        <button class="btn btn--soft" id="installBtn" hidden><i data-icon="install"></i> Instalar o app</button>
       </div>
       <div class="hero__birds" id="heroBirds" aria-hidden="true"></div>
     </section>
@@ -126,19 +126,19 @@
           <canvas id="photoPreview" hidden></canvas>
           <div class="camera__oval" aria-hidden="true"></div>
           <div class="camera__empty" id="cameraEmpty">
-            <span>📷</span>
+            <span><i data-icon="camera"></i></span>
             <p>Abra a câmera ou envie uma foto</p>
           </div>
         </div>
         <div class="row">
           <button class="btn btn--primary" id="openCamera">Abrir câmera</button>
-          <button class="btn btn--primary" id="snapPhoto" hidden>📸 Capturar</button>
+          <button class="btn btn--primary" id="snapPhoto" hidden><i data-icon="camera"></i> Capturar</button>
           <label class="btn btn--ghost" for="photoFile">Enviar foto</label>
           <input type="file" id="photoFile" accept="image/*" hidden>
         </div>
 
         <details class="tuning" id="tuning">
-          <summary>🎨 Ajuste artístico</summary>
+          <summary><i data-icon="palette"></i> Ajuste artístico</summary>
           <label class="slider">
             <span>Intensidade da transformação <output id="strengthOut">0.55</output></span>
             <input type="range" id="strength" min="0.35" max="0.75" step="0.05" value="0.55">
@@ -155,7 +155,7 @@
 
         <div class="row row--end">
           <button class="btn btn--ghost" id="skipPhoto">Pular foto</button>
-          <button class="btn btn--accent" id="generateBtn" disabled>✨ Gerar minha arte</button>
+          <button class="btn btn--accent" id="generateBtn" disabled><i data-icon="sparkles"></i> Gerar minha arte</button>
         </div>
       </div>
     </section>
@@ -209,7 +209,7 @@
         </div>
         <div class="row">
           <button class="btn btn--primary" id="dlStart">Baixar modelo</button>
-          <button class="btn btn--ghost" id="dlPause" hidden>⏸ Pausar</button>
+          <button class="btn btn--ghost" id="dlPause" hidden><i data-icon="pause"></i> Pausar</button>
           <button class="btn btn--danger" id="dlClear">Limpar cache do modelo</button>
         </div>
       </div>

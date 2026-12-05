@@ -54,7 +54,7 @@ function composeDescription(r, vetor, humor) {
   const p1 = `${humor.meme} ${r.essencia}`;
   const p2 = `Na natureza, essa ave mostra quem é: ${lowerFirst(r.social)} ${r.forrageio} ` +
     `Traduzindo pro mundo dos humanos: ${traits[0]}, ${traits[1]} e ${traits[2]}.`;
-  const p3 = `🟢 Green flag: ${humor.green} 🚩 Red flag: ${humor.red} ${r.sombra} ` +
+  const p3 = `Green flag: ${humor.green} Red flag: ${humor.red} ${r.sombra} ` +
     `E pra fechar com cultura: ${lowerFirst(r.simbolismo)}`;
   return [p1, p2, p3];
 }

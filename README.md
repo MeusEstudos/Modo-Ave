@@ -1,4 +1,4 @@
-# Modo Ave 🪶
+# Modo Ave
 
 ![Modo Ave: descubra qual ave habita em você](og-thumbnail-v2.png)
 
@@ -6,8 +6,8 @@
 
 O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e descoberta da avifauna. Você responde a um quiz rápido de personalidade, descobre qual das **81 espécies** combina com você (com um relatório em tom de meme, green flags e red flags), e o app cria uma **arte fundindo sua selfie com a ave**, usando IA generativa que roda **no seu próprio aparelho**, sem servidor.
 
-🔗 **Acesse:** https://meusestudos.github.io/Modo-Ave/
-📲 **Instale:** no celular, abra o link e toque em "Instalar app" ou "Adicionar à tela inicial".
+**Acesse:** https://meusestudos.github.io/Modo-Ave/
+**Instale:** no celular, abra o link e toque em "Instalar app" ou "Adicionar à tela inicial".
 
 ---
 
@@ -146,6 +146,7 @@ src/
   ui/
     cardGenerator.js         cartão compartilhável com QR Code
     birdArt.js               ilustrações SVG das aves
+    icons.js                 ícones SVG da interface (substituem emojis)
 scripts/
   generate-icons.mjs         gera os PNGs a partir do favicon.svg
   fetch-bird-images.mjs      baixa, converte e credita as fotos das aves
@@ -202,9 +203,9 @@ O site é estático e publicado do branch `main` (raiz) pelo GitHub Pages. O arq
 
 | Navegador | App + Fusão Híbrida | SD-Turbo (WebGPU) |
 |---|---|---|
-| Chrome/Edge (desktop e Android recentes) | ✅ | ✅ com GPU compatível e memória suficiente |
-| Safari (iOS/macOS) | ✅ | ⚠️ depende da versão com WebGPU; senão usa o fallback |
-| Firefox | ✅ | ⚠️ WebGPU ainda limitado; usa o fallback |
+| Chrome/Edge (desktop e Android recentes) | Sim | Sim, com GPU compatível e memória suficiente |
+| Safari (iOS/macOS) | Sim | Parcial: depende da versão com WebGPU; senão usa o fallback |
+| Firefox | Sim | Parcial: WebGPU ainda limitado; usa o fallback |
 
 ## Créditos e licenças
 

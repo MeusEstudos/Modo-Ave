@@ -271,3 +271,11 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
   .quiz, .reveal, .photo { max-width: 640px; margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Ícones SVG (substituem os emojis): herdam cor e tamanho do texto */
+.ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ico--ok { color: #2E9E5B; }
+.ico--bad { color: #D6453D; }
+.feature-list .ico, .qcard__icon .ico { color: var(--leaf); }
+.qcard__icon .ico, .empty .ico, .camera__empty .ico { width: 1em; height: 1em; stroke-width: 1.6; }
+.btn .ico { margin-right: 2px; }

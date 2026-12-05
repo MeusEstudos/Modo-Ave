@@ -10,7 +10,7 @@ import { AXES } from '../db/birdsDatabase.js';
 
 export const QUESTIONS = [
   {
-    q: 'É sábado de manhã e o dia está livre. O que você faz?', icon: '☀️',
+    q: 'É sábado de manhã e o dia está livre. O que você faz?', icon: 'sun',
     a: [
       { t: 'Chamo a turma para um programa coletivo', w: [2, 1, 0, 1, 1] },
       { t: 'Saio sozinho(a) para explorar um lugar onde nunca fui', w: [-1, 1, 2, 1, 0] },
@@ -19,7 +19,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Num trabalho em grupo, seu papel natural é…', icon: '🤝',
+    q: 'Num trabalho em grupo, seu papel natural é…', icon: 'users',
     a: [
       { t: 'Quem anima e une a equipe', w: [2, 1, 0, 1, 2] },
       { t: 'Quem analisa e propõe o plano', w: [0, 0, 0, -2, -1] },
@@ -28,7 +28,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Surgiu um problema inesperado. Você…', icon: '⚡',
+    q: 'Surgiu um problema inesperado. Você…', icon: 'zap',
     a: [
       { t: 'Confia no instinto e age na hora', w: [0, 1, 0, 2, 1] },
       { t: 'Para, coleta informações e analisa', w: [0, -1, 0, -2, -1] },
@@ -37,7 +37,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Sua viagem dos sonhos é…', icon: '🧭',
+    q: 'Sua viagem dos sonhos é…', icon: 'compass',
     a: [
       { t: 'Mochilão sem roteiro por vários países', w: [1, 1, 2, 2, 1] },
       { t: 'Uma cabana isolada no meio da natureza', w: [-2, -2, 0, 0, -1] },
@@ -46,7 +46,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Numa festa, você geralmente…', icon: '🎶',
+    q: 'Numa festa, você geralmente…', icon: 'music',
     a: [
       { t: 'Está no centro da roda, contando histórias', w: [2, 1, 0, 1, 2] },
       { t: 'Conversa a fundo com uma ou duas pessoas', w: [-1, -1, 0, -1, 0] },
@@ -55,7 +55,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Como você costuma expressar o que sente?', icon: '💬',
+    q: 'Como você costuma expressar o que sente?', icon: 'chat',
     a: [
       { t: 'Falo tudo, na hora, com intensidade', w: [0, 1, 0, 1, 2] },
       { t: 'Mostro com atitudes, não com palavras', w: [0, 0, 0, -1, -1] },
@@ -64,7 +64,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Qual ritmo de vida combina mais com você?', icon: '🌀',
+    q: 'Qual ritmo de vida combina mais com você?', icon: 'spiral',
     a: [
       { t: 'Intenso: muitos projetos ao mesmo tempo', w: [0, 2, 1, 1, 1] },
       { t: 'Constante: um passo por vez, sem pressa', w: [0, -2, -1, -1, 0] },
@@ -73,7 +73,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'O que mais enche você de orgulho?', icon: '🏆',
+    q: 'O que mais enche você de orgulho?', icon: 'trophy',
     a: [
       { t: 'Minhas amizades e minha família', w: [2, 0, -1, 0, 1] },
       { t: 'O que construí com esforço e paciência', w: [0, 1, -2, -2, 0] },
@@ -82,7 +82,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Surge a chance de mudar de cidade amanhã. Você sente…', icon: '🗺️',
+    q: 'Surge a chance de mudar de cidade amanhã. Você sente…', icon: 'map',
     a: [
       { t: 'Empolgação total! Já estou fazendo as malas', w: [0, 1, 2, 2, 1] },
       { t: 'Um frio na barriga, mas eu iria', w: [0, 0, 1, 0, 0] },
@@ -91,7 +91,7 @@ export const QUESTIONS = [
     ]
   },
   {
-    q: 'Escolha um cenário para estar agora:', icon: '🌿',
+    q: 'Escolha um cenário para estar agora:', icon: 'leaf',
     a: [
       { t: 'Topo de uma montanha, vento no rosto', w: [-1, 0, 2, 0, 0] },
       { t: 'Floresta silenciosa ao amanhecer', w: [-2, -1, 0, -1, -1] },
@@ -186,22 +186,25 @@ export function analyzeCollection(results, birds) {
   const v1 = results.find((r) => r.userVector?.[top.k] === top.max);
   const v2 = results.find((r) => r.userVector?.[top.k] === top.min);
 
-  let level, title, text;
+  let level, icon, title, text;
   if (top.range >= 5 && distinct.length >= 2) {
     level = 'bipolar';
-    title = '🦜🦉 Bipolaridade aviária confirmada!';
+    icon = 'split';
+    title = 'Bipolaridade aviária confirmada!';
     text = `Num quiz você é ${name(v1.birdId)}, no outro vira ${name(v2.birdId)}. Seu eixo de ${axis.label} foi de ${f(top.min)} a ${f(top.max)} — uma montanha-russa digna de parque temático. ` +
       'Diagnóstico 100% não-científico: você não tem uma ave interior, tem um aviário inteiro fazendo assembleia. Segunda você é coruja, sexta vira periquito na festa. E tudo bem: versatilidade também é superpoder.';
   } else if (top.range >= 3 && distinct.length >= 2) {
     level = 'migratorio';
-    title = '🧭 Personalidade em modo migratório';
+    icon = 'compass';
+    title = 'Personalidade em modo migratório';
     text = `Você muda de ave conforme a estação: já foi ${distinct.slice(0, 3).map(name).join(', ')}. O eixo que mais oscila é ${axis.label} (de ${f(top.min)} a ${f(top.max)}). ` +
       'Não é indecisão, é rota sazonal — igual ave que desce pro litoral no inverno e volta pra serra no verão.';
   } else {
     level = 'pombo';
-    title = '🕊️ Coerência de pombo-correio';
+    icon = 'target';
+    title = 'Coerência de pombo-correio';
     text = `Pode responder mil vezes: você sempre chega no mesmo endereço. Seus quizzes quase não variam (oscilação máxima de ${f(top.range)} ponto em ${axis.label}). ` +
       'Previsível? Talvez. Confiável? Totalmente. Você é a pessoa que todo mundo quer como contato de emergência.';
   }
-  return { avg, ranges, synthesis, distinct, level, title, text, count: results.length };
+  return { avg, ranges, synthesis, distinct, level, icon, title, text, count: results.length };
 }

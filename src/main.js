@@ -8,6 +8,7 @@ import { QUESTIONS, computeUserVector, matchBirds, axisLabel, analyzeCollection 
 import { detectHardware, generateArt, modelManager, MODEL_FILES, OPFS_DIR } from './ai/webgpuEngine.js';
 import { renderCard, shareCard, downloadBlob, canvasToBlob } from './ui/cardGenerator.js';
 import { drawCover } from './ai/artFallback.js';
+import { ic, hydrateIcons } from './ui/icons.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 /** Escapa caracteres especiais para inserir texto com segurança no HTML. */
@@ -96,7 +97,7 @@ function renderQuestion() {
   $('#quizProgress').parentElement.setAttribute('aria-valuenow', i);
   $('#quizStage').innerHTML = `
     <div class="qcard glass">
-      <div class="qcard__icon" aria-hidden="true">${q.icon}</div>
+      <div class="qcard__icon" aria-hidden="true">${ic(q.icon)}</div>
       <h2>${esc(q.q)}</h2>
       <div class="answers">
         ${q.a.map((a, k) => `<button class="answer${state.answers[i] === k ? ' chosen' : ''}" data-k="${k}"><span class="k">${'ABCD'[k]}</span>${esc(a.t)}</button>`).join('')}
@@ -153,11 +154,11 @@ async function renderReveal() {
     <div class="archetype">${esc(b.arquetipo)}</div>
     <blockquote class="meme">“${esc(b.meme)}”</blockquote>
     <p class="lead">${esc(b.descricaoPersonalidade[0].replace(b.meme, '').trim())}</p>
-    <div class="flags"><span>🟢 ${esc(b.greenFlag)}</span><span>🚩 ${esc(b.redFlag)}</span></div>
+    <div class="flags"><span>${ic('circle', 'ico--ok')} ${esc(b.greenFlag)}</span><span>${ic('flag', 'ico--bad')} ${esc(b.redFlag)}</span></div>
     <p class="muted small" style="margin-top:18px">Também combinam com você:</p>
     <div class="secondary">${minis.join('')}</div>
     <div class="row" style="justify-content:center">
-      <a class="btn btn--accent btn--xl" href="#photo">📸 Criar minha arte com a ave</a>
+      <a class="btn btn--accent btn--xl" href="#photo">${ic('camera')} Criar minha arte com a ave</a>
     </div>
     <div class="row" style="justify-content:center">
       <button class="btn btn--ghost" id="revealSkip">Ver relatório sem foto</button>
@@ -190,10 +191,10 @@ async function renderPhoto() {
   const ready = hw.webgpu && await modelManager.isReady();
   pill.classList.toggle('ok', ready);
   pill.innerHTML = ready
-    ? '⚡ <b>IA generativa local ativa</b> — SD-Turbo na sua GPU (WebGPU).'
+    ? ic('zap') + ' <b>IA generativa local ativa</b> — SD-Turbo na sua GPU (WebGPU).'
     : hw.webgpu
-      ? '🎨 Modo <b>Fusão Artística Híbrida</b> ativo. Para usar o SD-Turbo na GPU, <a href="#setup">baixe o modelo de IA offline</a>.'
-      : '🎨 Seu navegador não suporta WebGPU, então usaremos a <b>Fusão Artística Híbrida</b> (WebGL/Canvas). O resultado continua lindo!';
+      ? ic('palette') + ' Modo <b>Fusão Artística Híbrida</b> ativo. Para usar o SD-Turbo na GPU, <a href="#setup">baixe o modelo de IA offline</a>.'
+      : ic('palette') + ' Seu navegador não suporta WebGPU, então usaremos a <b>Fusão Artística Híbrida</b> (WebGL/Canvas). O resultado continua lindo!';
   $('#steps').disabled = !ready;
 }
 
@@ -345,7 +346,7 @@ async function renderReport(saved = null) {
     <div class="report__left">
       <div class="report__art" id="artHolder">
         <span class="report__badge">${data.compat}% afinidade</span>
-        <span class="report__engine">${data.engine === 'sd-turbo' ? '⚡ SD-Turbo · WebGPU local' : '🎨 Fusão Artística Híbrida'}</span>
+        <span class="report__engine">${data.engine === 'sd-turbo' ? ic('zap') + ' SD-Turbo · WebGPU local' : ic('palette') + ' Fusão Artística Híbrida'}</span>
       </div>
       ${credit ? `<p class="credit">Foto base da ave: ${esc(credit.artist)} · ${esc(credit.license)} · <a href="${esc(credit.filePage || credit.article)}" target="_blank" rel="noopener">${esc(credit.provider || 'Wikimedia Commons')}</a></p>` : ''}
       ${data.engineNote ? `<p class="note" style="margin-top:12px">${esc(data.engineNote)}</p>` : ''}
@@ -356,9 +357,9 @@ async function renderReport(saved = null) {
         </div>
         <div class="cardview__preview" id="cardPreview"><p class="muted small">Gerando cartão…</p></div>
         <div class="row">
-          <button class="btn btn--accent" id="shareBtn">📤 Compartilhar</button>
-          <button class="btn btn--ghost" id="downloadBtn">⬇️ Baixar PNG</button>
-          ${saved ? '<button class="btn btn--danger" id="deleteBtn">Excluir</button>' : '<button class="btn btn--primary" id="saveBtn">💾 Salvar nas minhas personalidades</button>'}
+          <button class="btn btn--accent" id="shareBtn">${ic('share')} Compartilhar</button>
+          <button class="btn btn--ghost" id="downloadBtn">${ic('download')} Baixar PNG</button>
+          ${saved ? '<button class="btn btn--danger" id="deleteBtn">Excluir</button>' : '<button class="btn btn--primary" id="saveBtn">' + ic('save') + ' Salvar nas minhas personalidades</button>'}
         </div>
       </div>
     </div>
@@ -424,12 +425,12 @@ async function renderReport(saved = null) {
   } else {
     $('#saveBtn').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
-      if (state.savedId) return toast('Essa já está nas suas personalidades 🪶');
+      if (state.savedId) return toast('Essa já está nas suas personalidades!');
       btn.disabled = true;
       const artBlob = await canvasToBlob(state.art, 'image/jpeg', 0.9);
       const rec = await saveResult({ ...data, answers: state.answers.slice(), artBlob, settings: state.settings });
       state.savedId = rec.id;
-      btn.textContent = '✔ Salvo';
+      btn.innerHTML = ic('check') + ' Salvo';
       toast('Salvo em Minhas personalidades aviárias!');
     });
   }
@@ -475,7 +476,7 @@ async function renderDiary() {
   const list = await listResults();
   renderCollectionAnalysis(list);
   if (!list.length) {
-    $('#diaryList').innerHTML = `<div class="empty glass card"><span>🪺</span><h3>Nenhuma personalidade salva ainda</h3><p class="muted">Faça o quiz e salve sua primeira ave. Com duas ou mais, rola análise geral.</p><a class="btn btn--primary" href="#quiz">Começar o quiz</a></div>`;
+    $('#diaryList').innerHTML = `<div class="empty glass card"><span>${ic('nest')}</span><h3>Nenhuma personalidade salva ainda</h3><p class="muted">Faça o quiz e salve sua primeira ave. Com duas ou mais, rola análise geral.</p><a class="btn btn--primary" href="#quiz">Começar o quiz</a></div>`;
     return;
   }
   $('#diaryList').innerHTML = list.map((r) => {
@@ -491,7 +492,7 @@ async function renderDiary() {
 async function renderCollectionAnalysis(list) {
   const box = $('#collectionAnalysis');
   if (list.length < 2) {
-    box.innerHTML = list.length === 1 ? '<p class="note">Salve mais um quiz para liberar a análise geral das suas personalidades aviárias 👀</p>' : '';
+    box.innerHTML = list.length === 1 ? '<p class="note">Salve mais um quiz para liberar a análise geral das suas personalidades aviárias.</p>' : '';
     return;
   }
   const a = analyzeCollection(list, state.birds);
@@ -500,17 +501,17 @@ async function renderCollectionAnalysis(list) {
   box.innerHTML = `
     <section class="card glass analysis analysis--${a.level}">
       <p class="eyebrow">Análise geral · ${a.count} quizzes · ${a.distinct.length} aves diferentes</p>
-      <h3>${esc(a.title)}</h3>
+      <h3>${ic(a.icon)} ${esc(a.title)}</h3>
       <p>${esc(a.text)}</p>
       <div class="mini" style="padding:0;margin:14px 0"><img src="${img.src}" alt=""><div><b>Sua ave-síntese: ${esc(syn.nomePopular)}</b><small>${esc(syn.arquetipo)} · a média de todas as suas versões</small></div></div>
       <h4 style="margin:12px 0 6px">Oscilação por eixo</h4>
       <div class="axes">${a.ranges.slice().sort((x, y) => x.k - y.k).map((r) => `
         <div class="axis">
-          <div class="axis__label"><span>${AXES[r.k].label}</span><span>${r.range >= 5 ? '🎢 montanha-russa' : r.range >= 3 ? '🌊 maré' : '🪨 firme'}</span></div>
+          <div class="axis__label"><span>${AXES[r.k].label}</span><span>${r.range >= 5 ? ic('coaster') + ' montanha-russa' : r.range >= 3 ? ic('waves') + ' maré' : ic('stone') + ' firme'}</span></div>
           <div class="axis__track"><span class="axis__range" style="left:${r.min * 10}%;width:${Math.max(2, r.range * 10)}%"></span><span class="axis__you" style="left:${a.avg[r.k] * 10}%"></span></div>
           <div class="axis__ends"><span>${AXES[r.k].low}</span><span>${AXES[r.k].high}</span></div>
         </div>`).join('')}</div>
-      <p class="muted small" style="margin-top:12px">É só brincadeira, não é diagnóstico de nada 😉</p>
+      <p class="muted small" style="margin-top:12px">É só brincadeira, não é diagnóstico de nada.</p>
     </section>`;
 }
 
@@ -588,7 +589,7 @@ $('#wipeAll').addEventListener('click', async () => {
 /** Tela IA Offline: hardware, status do modelo, imagens e créditos. */
 async function renderSetup() {
   const hw = await getHardware();
-  const yes = (v) => (v ? '✅ Sim' : '❌ Não');
+  const yes = (v) => (v ? ic('check', 'ico--ok') + ' Sim' : ic('x', 'ico--bad') + ' Não');
   $('#hwList').innerHTML = `
     <dt>WebGPU</dt><dd>${yes(hw.webgpu)}</dd>
     ${hw.adapterInfo ? `<dt>GPU</dt><dd>${esc(hw.adapterInfo)}</dd>` : ''}
@@ -598,7 +599,7 @@ async function renderSetup() {
     <dt>Memória</dt><dd>${hw.deviceMemoryGB ? hw.deviceMemoryGB + ' GB' : 'não informada'}</dd>
     <dt>Armazenamento</dt><dd>${hw.quotaGB ? `${hw.usageGB.toFixed(2)} GB usados de ${hw.quotaGB.toFixed(1)} GB` : '—'}</dd>
     <dt>OPFS</dt><dd>${yes(hw.opfs)}</dd>
-    <dt>Motor ativo</dt><dd>${hw.canRunSD ? '⚡ SD-Turbo (após download)' : '🎨 Fusão Artística Híbrida'}</dd>`;
+    <dt>Motor ativo</dt><dd>${hw.canRunSD ? ic('zap') + ' SD-Turbo (após download)' : ic('palette') + ' Fusão Artística Híbrida'}</dd>`;
   $('#hwNote').textContent = hw.reasons.length ? 'Atenção: ' + hw.reasons.join(' ') + (hw.webgpu ? ' Você ainda pode tentar baixar o modelo — se falhar, o app usa o modo híbrido automaticamente.' : '') : '';
   await refreshModelStatus();
   refreshImageStatus();
@@ -608,10 +609,10 @@ async function renderSetup() {
 /** Atualiza a interface com o status do download do modelo. */
 async function refreshModelStatus() {
   const st = await modelManager.status();
-  $('#dlLabel').textContent = st.complete ? '✅ Modelo pronto para uso offline' : modelManager.running ? 'Baixando…' : st.loaded ? 'Download parcial' : 'Modelo não baixado';
+  $('#dlLabel').innerHTML = st.complete ? ic('check', 'ico--ok') + ' Modelo pronto para uso offline' : modelManager.running ? 'Baixando…' : st.loaded ? 'Download parcial' : 'Modelo não baixado';
   $('#dlNumbers').textContent = `${fmtMB(st.loaded)} / ${fmtMB(st.total)}`;
   $('#dlProgress').style.width = `${(st.loaded / st.total) * 100}%`;
-  $('#dlFiles').innerHTML = st.files.map((f) => `<li class="${f.done ? 'done' : ''}"><span>${f.done ? '✔' : '○'} ${esc(f.label)}</span><span>${fmtMB(Math.min(f.size, f.total))} / ${fmtMB(f.total)}</span></li>`).join('');
+  $('#dlFiles').innerHTML = st.files.map((f) => `<li class="${f.done ? 'done' : ''}"><span>${f.done ? ic('check', 'ico--ok') : ic('circle')} ${esc(f.label)}</span><span>${fmtMB(Math.min(f.size, f.total))} / ${fmtMB(f.total)}</span></li>`).join('');
   $('#dlStart').textContent = st.loaded && !st.complete ? '▶ Retomar download' : 'Baixar modelo';
   $('#dlStart').hidden = st.complete || modelManager.running;
   $('#dlPause').hidden = !modelManager.running;
@@ -717,6 +718,7 @@ async function backgroundImageSync() {
 
 /** Inicialização: service worker, banco local, rotas e tarefas em segundo plano. */
 async function init() {
+  hydrateIcons();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW', e));
   }
