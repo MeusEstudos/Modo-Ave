@@ -20,7 +20,7 @@
     { "src": "icons/icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "og-thumbnail-v2.png", "sizes": "1200x630", "type": "image/png", "form_factor": "wide", "label": "Modo Ave" }
+    { "src": "og-thumbnail-v3.jpg", "sizes": "1200x630", "type": "image/jpeg", "form_factor": "wide", "label": "Modo Ave" }
   ],
   "shortcuts": [
     { "name": "Começar o quiz", "url": "./#quiz", "icons": [{ "src": "icons/icon-192.png?v=2", "sizes": "192x192" }] },

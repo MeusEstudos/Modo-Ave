@@ -1,6 +1,6 @@
 # Modo Ave
 
-![Modo Ave: descubra qual ave habita em você](og-thumbnail-v2.png)
+![Modo Ave: descubra qual ave habita em você](og-thumbnail-v3.jpg)
 
 > **Descubra qual ave habita em você.** E dê risada no caminho.
 
@@ -126,7 +126,7 @@ index.html                   telas do app, meta tags PWA e Open Graph
 manifest.json                configuração de instalação (standalone, portrait, ícones, atalhos)
 sw.js                        service worker: cache offline
 favicon.svg                  ícone vetorial (metade pessoa, metade arara)
-icons/  og-thumbnail-v2.png     ícones PNG e imagem social, gerados a partir do SVG
+icons/  og-thumbnail-v3.jpg     ícones PNG e imagem social, gerados a partir do SVG
 assets/birds/*.webp          fotos embutidas das aves (licenças livres)
 fonts/  vendor/              fontes e bibliotecas locais
 src/
