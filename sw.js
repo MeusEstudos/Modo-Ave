@@ -4,7 +4,7 @@
  *  • Cache-first para fotos das aves (Wikimedia Commons) e para o runtime do ONNX (WASM).
  *  • Os pesos do SD-Turbo NÃO passam por aqui: ficam no OPFS (gerenciados por webgpuEngine.js).
  */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.2.0';
 const SHELL_CACHE = `modo-ave-shell-${VERSION}`;
 const IMAGE_CACHE = 'modo-ave-bird-images-v1';
 const AI_RUNTIME_CACHE = 'modo-ave-ai-runtime-v1';
@@ -23,6 +23,7 @@ const SHELL = [
   './src/styles/main.css',
   './src/db/birdsDatabase.js',
   './src/db/imageResolver.js',
+  './src/db/birdImages.js',
   './src/db/data/amazoniaPantanal.js',
   './src/db/data/mataAtlanticaCerrado.js',
   './src/db/data/gruposEcologicos.js',
@@ -47,10 +48,22 @@ const SHELL = [
   './fonts/playfair-display-latin-700-italic.woff2'
 ];
 
+/** Instalação: guarda o app shell e as fotos embutidas no cache. */
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL_CACHE);
+    await cache.addAll(SHELL);
+    // Fotos das aves embutidas no app (lista lida de src/db/birdImages.js)
+    try {
+      const src = await (await fetch('./src/db/birdImages.js')).text();
+      const files = [...src.matchAll(/"file":\s*"([^"]+)"/g)].map((m) => './' + m[1]);
+      await cache.addAll(files);
+    } catch (e) { /* as fotos serão cacheadas sob demanda */ }
+    await self.skipWaiting();
+  })());
 });
 
+/** Ativação: remove caches de versões antigas e assume o controle das páginas. */
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keep = [SHELL_CACHE, IMAGE_CACHE, AI_RUNTIME_CACHE];
@@ -59,6 +72,7 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+/** Estratégia cache-first: usa o cache e só vai à rede se não houver cópia. */
 async function cacheFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req, { ignoreSearch: false });
@@ -68,6 +82,7 @@ async function cacheFirst(req, cacheName) {
   return res;
 }
 
+/** Estratégia stale-while-revalidate: responde do cache e atualiza em segundo plano. */
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(SHELL_CACHE);
   const hit = await cache.match(req, { ignoreSearch: true });
@@ -75,6 +90,7 @@ async function staleWhileRevalidate(req) {
   return hit || (await net) || (req.mode === 'navigate' ? cache.match('./index.html') : Response.error());
 }
 
+/** Roteia cada requisição para a estratégia de cache adequada. */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -105,4 +121,5 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+/** Permite que a página peça para ativar a nova versão imediatamente. */
 self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });

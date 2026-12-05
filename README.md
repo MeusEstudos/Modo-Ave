@@ -1,45 +1,214 @@
 # Modo Ave 🪶
 
-**Descubra qual ave habita em você.** PWA offline-first de entretenimento e descoberta da avifauna: um quiz de personalidade de 10 perguntas aponta a sua ave entre **77 espécies**, gera um relatório baseado em comportamento real e cria uma **arte fundindo sua selfie com a ave usando IA generativa local** (WebGPU + SD-Turbo), sem servidores.
+> **Descubra qual ave habita em você.** E dê risada no caminho.
 
-🔗 **App:** https://meusestudos.github.io/Modo-Ave/
+O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e descoberta da avifauna. Você responde a um quiz rápido de personalidade, descobre qual das **81 espécies** combina com você (com um relatório em tom de meme, green flags e red flags), e o app cria uma **arte fundindo sua selfie com a ave**, usando IA generativa que roda **no seu próprio aparelho**, sem servidor.
 
-## Jornada
-1. Quiz situacional (10 perguntas, 5 eixos: Sociabilidade, Energia/Ritmo, Exploração, Estratégia, Expressividade).
-2. Matching por Distância Euclidiana + Similaridade de Cosseno → ave principal com % de afinidade e 2 secundárias.
-3. Selfie (câmera com guia oval ou upload; enquadramento automático com `FaceDetector` quando disponível).
-4. Fusão artística local:
-   - **SD-Turbo Img2Img na GPU** (ONNX Runtime Web/WebGPU): pré-composição 512×512 → VAE Encoder → ruído controlado (`denoising_strength` 0,35–0,75) → UNet 1–4 passos (Euler Ancestral) → VAE Decoder.
-   - **Fallback automático** (sem WebGPU, sem modelo ou se a GPU falhar): Fusão Artística Híbrida em WebGL/Canvas 2D (dupla exposição, transferência de paleta da plumagem, textura de penas e filtro pictórico Kuwahara).
-5. Relatório de personalidade + **cartão compartilhável** (Stories 1080×1920 e Feed 1080×1080) com QR Code gerado localmente.
-6. **Diário de Aves**: resultados e artes salvos no IndexedDB, 100% offline. Compartilhamento via Web Share API ou download PNG.
+🔗 **Acesse:** https://meusestudos.github.io/Modo-Ave/
+📲 **Instale:** no celular, abra o link e toque em "Instalar app" ou "Adicionar à tela inicial".
 
-## IA offline
-Na tela **IA Offline** o usuário vê o hardware detectado (WebGPU, shader-f16, limites de buffer, memória, quota) e baixa uma única vez o SD-Turbo fp16 (~2,6 GB, repositório público [`schmuell/sd-turbo-ort-web`](https://huggingface.co/schmuell/sd-turbo-ort-web)) para o **OPFS**, com progresso por arquivo, velocidade, pausar/retomar (HTTP Range) e limpeza do cache. O runtime ONNX (WASM) fica no repositório e é cacheado sob demanda.
+---
 
-## Estrutura
+## Sumário
+1. [Como funciona](#como-funciona)
+2. [Funcionalidades](#funcionalidades)
+3. [Privacidade: onde cada dado fica](#privacidade-onde-cada-dado-fica)
+4. [Tecnologias utilizadas](#tecnologias-utilizadas)
+5. [Arquitetura e estrutura de pastas](#arquitetura-e-estrutura-de-pastas)
+6. [IA local: WebGPU + SD-Turbo](#ia-local-webgpu--sd-turbo)
+7. [O quiz e o cálculo de afinidade](#o-quiz-e-o-cálculo-de-afinidade)
+8. [Banco de aves](#banco-de-aves)
+9. [Rodar localmente](#rodar-localmente)
+10. [Publicação (GitHub Pages)](#publicação-github-pages)
+11. [Compatibilidade](#compatibilidade)
+12. [Créditos e licenças](#créditos-e-licenças)
+
+---
+
+## Como funciona
+
 ```
-index.html                 meta tags PWA/Open Graph, telas
-manifest.json  sw.js       instalação e cache offline do app shell
-favicon.svg  icons/  og-thumbnail.png
-src/main.js                controlador (rotas por hash)
-src/db/birdsDatabase.js    catálogo enriquecido + operações IndexedDB
-src/db/data/*.js           77 espécies (3 arquivos .md de origem)
-src/db/imageResolver.js    fotos livres do Wikimedia Commons (créditos) + cache offline
-src/ai/webgpuEngine.js     hardware, OPFS, tokenizer, pipeline Img2Img, fallback
-src/ai/clipTokenizer.js    tokenizador CLIP BPE
-src/ai/artFallback.js      Fusão Artística Híbrida (WebGL/Canvas)
-src/quiz/quizEngine.js     perguntas, vetores e matching
-src/ui/cardGenerator.js    cartão artístico com QR Code
-src/ui/birdArt.js          ilustrações SVG das aves (fallback offline)
-src/styles/main.css        design system "Nature-Tech"
-scripts/generate-icons.mjs gera os PNGs a partir do favicon.svg (Playwright)
+Quiz (10 perguntas) → Sua ave + % de afinidade → Selfie → Arte com IA local
+      → Relatório-meme + Cartão para Stories/Feed → Minhas personalidades aviárias
 ```
-Sem etapa de build: são módulos ES estáticos, publicados direto no GitHub Pages. Para rodar localmente: `python3 -m http.server` e abrir `http://localhost:8000`.
 
-## Dados e créditos
-- Espécies: 3 listas fornecidas pela autora (Amazônia/Pantanal, Mata Atlântica/Cerrado e grupos ecológicos). A seção "Aquáticas, Marinhas e Não Voadoras" do terceiro arquivo veio sem tabela; as 7 espécies foram completadas via pesquisa.
-- Enriquecimento: Wikiaves, Wikipédia, BirdLife DataZone/IUCN Red List e ICMBio. Status de conservação podem mudar com reavaliações.
-- Fotos: Wikimedia Commons (apenas licenças livres; autor e licença exibidos no app).
-- Bibliotecas: ONNX Runtime Web (MIT), qrcode-generator (MIT), fontes Plus Jakarta Sans e Playfair Display (OFL).
-- Modelo: SD-Turbo © Stability AI (licença Stability AI Community/Non-Commercial Research).
+1. **Quiz de personalidade e comportamento:** 10 situações do dia a dia, 4 respostas cada.
+2. **Matching:** suas respostas viram um vetor em 5 eixos, comparado com o vetor de cada ave.
+3. **Selfie:** pela câmera (com guia oval) ou pela galeria. O rosto é centralizado automaticamente quando o navegador oferece detecção facial.
+4. **Fusão artística local:** SD-Turbo na GPU (WebGPU) ou, se não der, a Fusão Artística Híbrida (WebGL/Canvas).
+5. **Relatório + cartão:** relatório bem-humorado e cartão em 1080×1920 (Stories) e 1080×1080 (Feed), com QR Code.
+6. **Minhas personalidades aviárias:** salve quantos resultados quiser. Com 2 ou mais, o app faz uma **análise geral** e dá um veredito (de "coerência de pombo-correio" a "bipolaridade aviária confirmada"). É brincadeira, não diagnóstico.
+
+## Funcionalidades
+
+| Recurso | Detalhes |
+|---|---|
+| Quiz | 10 perguntas, micro-animações, voltar pergunta, barra de progresso |
+| Resultado-meme | Manchete-meme, green flag e red flag para cada uma das 81 aves |
+| Relatório | 3 parágrafos, gráfico dos 5 eixos (você × ave), ficha técnica, comportamento, curiosidades, simbolismo, conservação |
+| Aves secundárias | As 2 aves mais próximas, com % de afinidade |
+| Arte com IA | SD-Turbo Img2Img na GPU, com ajuste de intensidade (0,35–0,75) e passos (1–4) |
+| Fallback | Fusão Artística Híbrida: dupla exposição, paleta da plumagem, penas procedurais e filtro de pintura (Kuwahara) |
+| Cartão | Stories 9:16 e Feed 1:1, QR Code gerado no aparelho, compartilhar (Web Share API) ou baixar PNG |
+| Análise geral | Média das suas versões, ave-síntese, oscilação por eixo e veredito bem-humorado |
+| Seus dados | Tela que mede e mostra cada local de armazenamento, com botões para apagar |
+| IA Offline | Hardware detectado, download do modelo com progresso, velocidade, pausar/retomar e limpar |
+| Offline | Depois do primeiro acesso, tudo funciona sem internet (o modelo de IA, depois de baixado) |
+| Instalação | Manifesto completo, ícones, atalhos e tela cheia (standalone) |
+| Tema | Claro e escuro automáticos, layout mobile-first e responsivo |
+
+## Privacidade: onde cada dado fica
+
+O Modo Ave **não tem servidor, cadastro, login, anúncios nem rastreadores**. Tudo fica no navegador, no aparelho da pessoa. A tela **"Seus dados"** (ícone de escudo) mostra esse quadro dentro do app, com os tamanhos reais.
+
+| Local | O que guarda | Quando |
+|---|---|---|
+| **IndexedDB** `modo-ave` › `birds` | Catálogo das 81 aves (textos, vetores, ilustrações SVG) | Na primeira abertura |
+| **IndexedDB** `modo-ave` › `results` | Resultados salvos: respostas, vetor, ave, % e a **arte final** (JPEG) | Só quando você toca em "Salvar" |
+| **IndexedDB** `modo-ave` › `meta` | Versão do catálogo e créditos de fotos baixadas | Automático |
+| **OPFS** `modo-ave-sd-turbo/` | Pesos do SD-Turbo (~2,6 GB) | Só se você baixar na tela IA Offline |
+| **Cache Storage** `modo-ave-shell-*` | Arquivos do app e fotos embutidas das aves | Na instalação do service worker |
+| **Cache Storage** `modo-ave-ai-runtime-v1` | Runtime ONNX/WebAssembly (~29 MB) | Quando você baixa o modelo |
+| **Cache Storage** `modo-ave-bird-images-v1` | Fotos baixadas da Wikimedia (só se faltar alguma embutida) | Em segundo plano |
+| **localStorage** `modo-ave.model-state.v1` | Progresso do download do modelo | Durante o download |
+
+**O que nunca sai do aparelho:** a selfie (processada só na memória e descartada), as respostas e os resultados.
+**O que o app baixa:** os próprios arquivos (GitHub Pages), o modelo de IA (Hugging Face, só sob pedido) e, se necessário, fotos livres da Wikipédia/Wikimedia. Nenhum desses pedidos envia dados da pessoa.
+**Compartilhar:** o cartão só sai quando a pessoa toca em "Compartilhar" e escolhe o destino.
+**Apagar:** a tela "Seus dados" apaga só os resultados ou tudo (resultados, modelo, caches e service worker).
+
+## Tecnologias utilizadas
+
+**Base do app**
+- **HTML5, CSS3 e JavaScript moderno (ES Modules)**, sem framework e sem etapa de build
+- **PWA:** Web App Manifest, **Service Worker** nativo (precache + cache-first + stale-while-revalidate), instalação com `beforeinstallprompt`
+- **IndexedDB** (banco local), **OPFS** (Origin Private File System), **Cache Storage**, **localStorage**, **StorageManager** (`estimate`, `persist`)
+
+**IA e gráficos**
+- **WebGPU** (`navigator.gpu`, `GPUAdapter`, limites e `shader-f16`)
+- **ONNX Runtime Web 1.31** (`onnxruntime-web`, provedor WebGPU, WebAssembly)
+- **SD-Turbo** (Stability AI) em ONNX fp16: Text Encoder (CLIP), UNet, VAE Encoder e VAE Decoder
+- **Tokenizador CLIP BPE** próprio, em JavaScript puro
+- **Scheduler Euler Ancestral** próprio para Img2Img
+- **Web Workers** + `FileSystemSyncAccessHandle` para gravar o modelo no OPFS sem travar a tela
+- **Canvas 2D** (pré-composição, cartão, efeitos) e **WebGL** (shader de pintura Kuwahara)
+- **SVG** (ilustrações das aves, ícone, cenário animado)
+
+**APIs do navegador**
+- **MediaDevices / getUserMedia** (câmera), **FaceDetector** (Shape Detection API, quando existe)
+- **Web Share API** (compartilhar arquivos), **Vibration API** (feedback ao responder)
+- **Fetch** com **HTTP Range** (pausar e retomar downloads), **AbortController**
+
+**Bibliotecas e recursos (todos dentro do repositório, funcionam offline)**
+- `onnxruntime-web` (MIT): `vendor/ort/`
+- `qrcode-generator` (MIT), de Kazuhiko Arase: `vendor/qrcode.mjs`
+- Fontes **Plus Jakarta Sans** e **Playfair Display** (SIL OFL), via Fontsource: `fonts/`
+
+**Ferramentas de desenvolvimento**
+- **Node.js** + **Playwright/Chromium** para gerar os ícones PNG e a thumbnail social (`scripts/generate-icons.mjs`)
+- **sharp** (libvips) para converter as fotos das aves em WebP (`scripts/fetch-bird-images.mjs`)
+- **GitHub Actions** para baixar e embutir as fotos (`.github/workflows/fetch-bird-images.yml`)
+- **GitHub Pages** para hospedagem estática
+
+**Fontes de dados**
+- APIs da **Wikipédia/Wikimedia Commons** e do **iNaturalist** (fotos com licença livre)
+- Pesquisa em Wikiaves, Wikipédia, BirdLife DataZone/IUCN Red List e ICMBio
+
+## Arquitetura e estrutura de pastas
+
+```
+index.html                   telas do app, meta tags PWA e Open Graph
+manifest.json                configuração de instalação (standalone, portrait, ícones, atalhos)
+sw.js                        service worker: cache offline
+favicon.svg                  ícone vetorial (metade pessoa, metade arara)
+icons/  og-thumbnail.png     ícones PNG e imagem social, gerados a partir do SVG
+assets/birds/*.webp          fotos embutidas das aves (licenças livres)
+fonts/  vendor/              fontes e bibliotecas locais
+src/
+  main.js                    controlador da SPA (rotas por hash, telas, eventos)
+  styles/main.css            design system "Nature-Tech" (céu, copas, plumagem)
+  db/
+    birdsDatabase.js         catálogo enriquecido + operações IndexedDB
+    birdImages.js            créditos das fotos embutidas (gerado pelo script)
+    imageResolver.js         fotos: embutidas → cache → Wikimedia → SVG
+    data/amazoniaPantanal.js         25 espécies (arquivo .md 1)
+    data/mataAtlanticaCerrado.js     25 espécies (arquivo .md 2)
+    data/gruposEcologicos.js         27 espécies (arquivo .md 3) + 4 adicionais
+    data/memes.js            manchete-meme, green flag e red flag de cada ave
+  quiz/quizEngine.js         perguntas, vetores, matching e análise geral
+  ai/
+    webgpuEngine.js          hardware, OPFS, sessões ONNX, pipeline Img2Img, orquestração
+    clipTokenizer.js         tokenizador CLIP
+    artFallback.js           Fusão Artística Híbrida (WebGL/Canvas)
+    opfsWriter.worker.js     worker que grava os downloads no OPFS
+  ui/
+    cardGenerator.js         cartão compartilhável com QR Code
+    birdArt.js               ilustrações SVG das aves
+scripts/
+  generate-icons.mjs         gera os PNGs a partir do favicon.svg
+  fetch-bird-images.mjs      baixa, converte e credita as fotos das aves
+.github/workflows/           automação do download das fotos
+```
+
+Todo o código está comentado em português brasileiro.
+
+## IA local: WebGPU + SD-Turbo
+
+1. **Detecção:** `navigator.gpu` → `requestAdapter()` → checagem de `shader-f16`, `maxBufferSize`, memória e quota.
+2. **Download para o OPFS** (tela IA Offline): os arquivos do repositório público [`schmuell/sd-turbo-ort-web`](https://huggingface.co/schmuell/sd-turbo-ort-web) (~2,6 GB) são gravados por um Web Worker, com progresso por arquivo, velocidade, pausa e retomada via HTTP Range.
+3. **Pré-composição** em `<canvas>` oculto de 512×512: a ave ao fundo e o rosto no centro com máscara radial suave. Vira tensor `NCHW [1,3,512,512]` em `[-1, 1]`.
+4. **Img2Img:** VAE Encoder → latente × 0,18215 → ruído conforme `denoising_strength` → UNet (1 a 4 passos, Euler Ancestral, timesteps "trailing") → VAE Decoder → canvas.
+5. **Memória:** cada tensor é liberado com `dispose()`. Em celulares, as sessões são liberadas entre as etapas.
+6. **Fallback:** se faltar WebGPU, se o modelo não estiver baixado ou se a GPU falhar, o app usa a **Fusão Artística Híbrida** e avisa a pessoa. O app nunca quebra.
+
+> O modelo de IA é opcional. Sem ele, o app continua completo, com a fusão híbrida.
+
+## O quiz e o cálculo de afinidade
+
+- **5 eixos (0–10):** Sociabilidade (introspectivo ↔ comunitário), Energia/Ritmo (contemplativo ↔ intenso), Exploração (enraizado ↔ aventureiro), Estratégia (analítico ↔ intuitivo) e Expressividade (discreto ↔ vibrante).
+- Cada resposta soma pesos de −2 a +2. O total é normalizado para 0–10.
+- **Ranking:** distância euclidiana com um ajuste por similaridade de cosseno (vetores centrados em 5).
+- **% de afinidade:** curva gaussiana sobre a distância, com um bônus de cosseno.
+- **Análise geral** (2+ resultados): média dos vetores, ave-síntese e amplitude de cada eixo. Amplitude ≥ 5 dá "bipolaridade aviária", ≥ 3 dá "modo migratório", e abaixo disso, "coerência de pombo-correio".
+
+## Banco de aves
+
+- **81 espécies:** 25 da Amazônia e do Pantanal, 25 da Mata Atlântica e do Cerrado, 27 por grupos ecológicos e 4 adicionais (ararinha-azul, carcará, tico-tico e guará).
+- A seção "Aquáticas, Marinhas e Não Voadoras" do terceiro arquivo veio sem tabela. Suas 7 espécies foram completadas por pesquisa.
+- Cada ave tem: nome popular e científico, bioma, tamanho, peso, dieta, habitat, comportamento (vida social, vocalização, forrageamento, ninho, papel ecológico), curiosidades, simbolismo cultural, status de conservação, vetor de personalidade, arquétipo, 3 traços, meme, flags, prompt de IA em inglês, paleta de cores e foto/ilustração.
+- Os status de conservação podem mudar com reavaliações da IUCN/ICMBio.
+
+## Rodar localmente
+
+```bash
+git clone https://github.com/MeusEstudos/Modo-Ave.git
+cd Modo-Ave
+python3 -m http.server 8000     # ou: npx serve .
+# abra http://localhost:8000
+```
+
+Service worker, câmera e WebGPU exigem `localhost` ou HTTPS.
+
+**Regenerar ícones:** `node scripts/generate-icons.mjs` (precisa de Playwright).
+**Atualizar fotos das aves:** `npm i sharp && node scripts/fetch-bird-images.mjs`, ou rode o workflow "Embutir fotos das aves" no GitHub Actions.
+
+## Publicação (GitHub Pages)
+
+O site é estático e publicado do branch `main` (raiz) pelo GitHub Pages. O arquivo `.nojekyll` garante que tudo seja servido como está. Para publicar uma nova versão, basta enviar ao `main`. Ao mudar arquivos do app, aumente `VERSION` em `sw.js` para os aparelhos atualizarem o cache.
+
+## Compatibilidade
+
+| Navegador | App + Fusão Híbrida | SD-Turbo (WebGPU) |
+|---|---|---|
+| Chrome/Edge (desktop e Android recentes) | ✅ | ✅ com GPU compatível e memória suficiente |
+| Safari (iOS/macOS) | ✅ | ⚠️ depende da versão com WebGPU; senão usa o fallback |
+| Firefox | ✅ | ⚠️ WebGPU ainda limitado; usa o fallback |
+
+## Créditos e licenças
+
+- **Código:** licença MIT (veja `LICENSE`).
+- **Fotos das aves:** Wikimedia Commons e iNaturalist, só com licenças livres (CC BY, CC BY-SA, CC0 ou domínio público). Autor, licença e link da fonte de cada foto aparecem no app (tela IA Offline › Créditos) e em `src/db/birdImages.js`.
+- **Modelo SD-Turbo:** © Stability AI, sob a licença da Stability AI (uso não comercial e Community License). Leia os termos antes de qualquer uso comercial.
+- **Bibliotecas:** ONNX Runtime Web (MIT, Microsoft), qrcode-generator (MIT, Kazuhiko Arase).
+- **Fontes:** Plus Jakarta Sans e Playfair Display (SIL Open Font License).
+- **Dados:** listas originais da autora do projeto, enriquecidas com Wikiaves, Wikipédia, BirdLife International/IUCN e ICMBio.

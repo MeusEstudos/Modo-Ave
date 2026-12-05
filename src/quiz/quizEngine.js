@@ -120,7 +120,9 @@ export function computeUserVector(answers) {
   });
 }
 
+/** Distância euclidiana entre dois vetores de 5 eixos. */
 const euclid = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+/** Similaridade de cosseno com os vetores centrados no meio da escala (5). */
 function cosineCentered(a, b) {
   const ac = a.map((x) => x - 5), bc = b.map((x) => x - 5);
   const dot = ac.reduce((s, x, i) => s + x * bc[i], 0);
@@ -155,4 +157,51 @@ export function axisLabel(k, v) {
   if (v >= 6.5) return a.high;
   if (v <= 3.5) return a.low;
   return 'Equilibrado';
+}
+
+/**
+ * Análise geral bem-humorada das "personalidades aviárias" salvas (2 ou mais resultados).
+ * Calcula a média dos vetores, a oscilação (amplitude) de cada eixo entre os quizzes
+ * e a "ave-síntese" mais próxima da média. O veredito é pura brincadeira:
+ * quanto mais os resultados se contradizem, mais perto da "bipolaridade aviária".
+ * @param {Array<{userVector:number[], birdId:string}>} results
+ * @param {Array} birds catálogo
+ */
+export function analyzeCollection(results, birds) {
+  const vecs = results.map((r) => r.userVector).filter(Boolean);
+  const avg = AXES.map((_, k) => vecs.reduce((s, v) => s + v[k], 0) / vecs.length);
+  // Amplitude por eixo: diferença entre o maior e o menor valor já registrado
+  const ranges = AXES.map((_, k) => {
+    const vals = vecs.map((v) => v[k]);
+    return { k, min: Math.min(...vals), max: Math.max(...vals), range: Math.max(...vals) - Math.min(...vals) };
+  }).sort((a, b) => b.range - a.range);
+  const top = ranges[0];
+  const synthesis = matchBirds(avg, birds).main;
+  const distinct = [...new Set(results.map((r) => r.birdId))];
+  const byId = Object.fromEntries(birds.map((b) => [b.id, b]));
+  const name = (id) => byId[id]?.nomePopular || id;
+  const axis = AXES[top.k];
+  // Números no formato brasileiro (vírgula decimal)
+  const f = (n) => n.toFixed(1).replace('.', ',');
+  const v1 = results.find((r) => r.userVector?.[top.k] === top.max);
+  const v2 = results.find((r) => r.userVector?.[top.k] === top.min);
+
+  let level, title, text;
+  if (top.range >= 5 && distinct.length >= 2) {
+    level = 'bipolar';
+    title = '🦜🦉 Bipolaridade aviária confirmada!';
+    text = `Num quiz você é ${name(v1.birdId)}, no outro vira ${name(v2.birdId)}. Seu eixo de ${axis.label} foi de ${f(top.min)} a ${f(top.max)} — uma montanha-russa digna de parque temático. ` +
+      'Diagnóstico 100% não-científico: você não tem uma ave interior, tem um aviário inteiro fazendo assembleia. Segunda você é coruja, sexta vira periquito na festa. E tudo bem: versatilidade também é superpoder.';
+  } else if (top.range >= 3 && distinct.length >= 2) {
+    level = 'migratorio';
+    title = '🧭 Personalidade em modo migratório';
+    text = `Você muda de ave conforme a estação: já foi ${distinct.slice(0, 3).map(name).join(', ')}. O eixo que mais oscila é ${axis.label} (de ${f(top.min)} a ${f(top.max)}). ` +
+      'Não é indecisão, é rota sazonal — igual ave que desce pro litoral no inverno e volta pra serra no verão.';
+  } else {
+    level = 'pombo';
+    title = '🕊️ Coerência de pombo-correio';
+    text = `Pode responder mil vezes: você sempre chega no mesmo endereço. Seus quizzes quase não variam (oscilação máxima de ${f(top.range)} ponto em ${axis.label}). ` +
+      'Previsível? Talvez. Confiável? Totalmente. Você é a pessoa que todo mundo quer como contato de emergência.';
+  }
+  return { avg, ranges, synthesis, distinct, level, title, text, count: results.length };
 }

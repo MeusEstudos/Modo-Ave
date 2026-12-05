@@ -13,12 +13,14 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const svg = await readFile(path.join(root, 'favicon.svg'), 'utf8');
 const svgUrl = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+/** Lê uma fonte local como data URL. */
 const font = async (f) => 'data:font/woff2;base64,' + (await readFile(path.join(root, 'fonts', f))).toString('base64');
 await mkdir(path.join(root, 'icons'), { recursive: true });
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
+/** Renderiza um HTML e salva o PNG no tamanho exato. */
 async function shot(html, w, h, out) {
   await page.setViewportSize({ width: w, height: h });
   await page.setContent(`<html><body style="margin:0">${html}</body></html>`);
@@ -28,6 +30,7 @@ async function shot(html, w, h, out) {
   console.log('✔', out);
 }
 
+/** Tag <img> do favicon no tamanho pedido. */
 const icon = (s) => `<img src="${svgUrl}" width="${s}" height="${s}" style="display:block">`;
 await shot(icon(192), 192, 192, 'icons/icon-192.png');
 await shot(icon(512), 512, 512, 'icons/icon-512.png');

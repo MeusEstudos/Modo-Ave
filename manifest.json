@@ -1,7 +1,7 @@
 {
   "name": "Modo Ave — Descubra qual ave habita em você",
   "short_name": "Modo Ave",
-  "description": "Quiz de personalidade com 77 aves, relatório comportamental e arte com IA local (WebGPU + SD-Turbo). Funciona offline.",
+  "description": "Quiz de personalidade com 81 aves, relatório comportamental e arte com IA local (WebGPU + SD-Turbo). Funciona offline.",
   "id": "./",
   "start_url": "./#home",
   "scope": "./",

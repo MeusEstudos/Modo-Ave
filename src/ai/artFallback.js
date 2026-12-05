@@ -9,8 +9,11 @@
  *     Se WebGL não estiver disponível, aplica um acabamento equivalente em Canvas 2D.
  */
 
+/** Limita um valor ao intervalo [a, b]. */
 const clamp = (x, a = 0, b = 255) => (x < a ? a : x > b ? b : x);
+/** Converte cor hexadecimal em [r, g, b]. */
 const hexToRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+/** Luminância relativa de uma cor. */
 const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 /** Desenha `img` cobrindo totalmente o retângulo (object-fit: cover). */
@@ -23,6 +26,7 @@ export function drawCover(ctx, img, x, y, w, h, focusY = 0.45) {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
+/** Cria um canvas fora da tela. */
 function makeCanvas(w, h = w) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -99,6 +103,7 @@ void main(){
   gl_FragColor = vec4(col,1.0);
 }`;
 
+/** Aplica o filtro pictórico em WebGL (retorna null se WebGL não estiver disponível). */
 function webglPaint(srcCanvas) {
   try {
     const out = makeCanvas(srcCanvas.width, srcCanvas.height);
@@ -139,6 +144,7 @@ function webglPaint(srcCanvas) {
   }
 }
 
+/** Acabamento equivalente em Canvas 2D quando não há WebGL. */
 function canvasPaint(src) {
   const out = makeCanvas(src.width, src.height);
   const ctx = out.getContext('2d');

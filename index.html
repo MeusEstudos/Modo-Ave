@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Modo Ave — Descubra qual ave habita em você</title>
-  <meta name="description" content="Quiz de personalidade que revela sua ave interior entre 77 espécies, cria uma arte sua fundida com a ave usando IA local (WebGPU + SD-Turbo) e funciona 100% offline.">
+  <meta name="description" content="Quiz de personalidade que revela sua ave interior entre 81 espécies, cria uma arte sua fundida com a ave usando IA local (WebGPU + SD-Turbo) e funciona 100% offline.">
   <meta name="theme-color" content="#1E4D3B" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B1922" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
@@ -63,8 +63,11 @@
       <span>Modo <b>Ave</b></span>
     </a>
     <nav class="topbar__nav">
-      <a href="#diary" class="icon-btn" aria-label="Meu Diário de Aves" title="Meu Diário de Aves">
+      <a href="#diary" class="icon-btn" aria-label="Minhas personalidades aviárias" title="Minhas personalidades aviárias">
         <svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z"/><path d="M8 20a3 3 0 0 1-3-3"/><path d="M9 8h6M9 12h4"/></svg>
+      </a>
+      <a href="#dados" class="icon-btn" aria-label="Seus dados e privacidade" title="Seus dados e privacidade">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>
       </a>
       <a href="#setup" class="icon-btn" aria-label="IA Offline" title="IA Offline">
         <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
@@ -79,17 +82,18 @@
       <div class="hero">
         <p class="eyebrow">Quiz de personalidade · IA no seu aparelho</p>
         <h1>Descubra qual <em>ave</em> habita em você</h1>
-        <p class="lead">10 perguntas rápidas, 77 espécies, um relatório de personalidade baseado em comportamento real — e uma arte sua fundida com a sua ave, criada direto no seu celular.</p>
+        <p class="lead">10 perguntas rápidas, 81 espécies, um relatório de personalidade baseado em comportamento real — e uma arte sua fundida com a sua ave, criada direto no seu celular.</p>
         <div class="hero__cta">
           <a class="btn btn--primary btn--xl" href="#quiz" id="startQuiz">Começar o quiz</a>
-          <a class="btn btn--ghost" href="#diary">Meu Diário</a>
+          <a class="btn btn--ghost" href="#diary">Minhas personalidades</a>
         </div>
         <ul class="feature-list">
           <li><span>🧭</span> 5 eixos de comportamento</li>
-          <li><span>🪶</span> 77 aves de 4 biomas e 4 grupos</li>
+          <li><span>🪶</span> 81 aves de 5 biomas e 4 grupos</li>
           <li><span>⚡</span> IA local via WebGPU</li>
           <li><span>📴</span> Funciona offline</li>
         </ul>
+        <p class="small muted">🔒 Sem cadastro e sem servidor: suas fotos e resultados ficam só no seu aparelho. <a href="#dados">Veja onde cada dado é guardado</a>.</p>
         <button class="btn btn--soft" id="installBtn" hidden>📲 Instalar o app</button>
       </div>
       <div class="hero__birds" id="heroBirds" aria-hidden="true"></div>
@@ -176,9 +180,10 @@
     <!-- ───────── DIARY ───────── -->
     <section class="screen" id="screen-diary" data-screen="diary" hidden>
       <div class="section-head">
-        <h2>Meu Diário de Aves</h2>
-        <p class="muted">Seus resultados ficam salvos só neste aparelho e funcionam offline.</p>
+        <h2>Minhas personalidades aviárias</h2>
+        <p class="muted">Salve vários quizzes: com 2 ou mais, o app faz uma análise geral (e bem-humorada) de todas as suas versões. Tudo fica só neste aparelho. <a href="#dados">Ver onde</a>.</p>
       </div>
+      <div id="collectionAnalysis"></div>
       <div class="diary" id="diaryList"></div>
     </section>
 
@@ -217,6 +222,35 @@
         <h3>Sobre e créditos</h3>
         <p class="small">Dados das espécies: listas fornecidas pela autora do projeto, enriquecidas com Wikiaves, Wikipédia, BirdLife/IUCN e ICMBio. Fotos: Wikimedia Commons (licenças livres, créditos abaixo). Ilustrações alternativas geradas localmente. IA: SD-Turbo (Stability AI) via ONNX Runtime Web.</p>
         <details><summary>Créditos das fotos</summary><ul class="credits" id="creditsList"></ul></details>
+      </div>
+    </section>
+    <!-- ───────── SEUS DADOS (transparência / privacidade) ───────── -->
+    <section class="screen" id="screen-dados" data-screen="dados" hidden>
+      <div class="section-head">
+        <h2>Seus dados, sem mistério</h2>
+        <p class="muted">O Modo Ave não tem servidor, cadastro, login, anúncios nem rastreadores. Tudo o que o app guarda fica <b>neste navegador, neste aparelho</b>. Abaixo está cada lugar usado, com o tamanho atual.</p>
+      </div>
+      <div class="card glass">
+        <h3>Onde cada coisa fica guardada</h3>
+        <div id="storageReport"><p class="muted small">Medindo…</p></div>
+        <p class="muted small" id="storageTotal"></p>
+      </div>
+      <div class="card glass">
+        <h3>O que sai do seu aparelho</h3>
+        <ul class="list small">
+          <li><b>Sua selfie:</b> nunca. Ela é processada na memória, na sua GPU ou no Canvas, e descartada. Só a arte final é salva, e só se você tocar em "Salvar".</li>
+          <li><b>Respostas e resultados:</b> nunca. Ficam no IndexedDB deste navegador.</li>
+          <li><b>Compartilhar:</b> o cartão só sai quando você toca em "Compartilhar" e escolhe o app de destino (Web Share API) ou baixa o PNG.</li>
+          <li><b>Downloads que o app faz:</b> os arquivos do próprio app (GitHub Pages), o modelo de IA (Hugging Face, só se você pedir na tela IA Offline) e, se faltar foto de alguma ave, a imagem livre na Wikipédia/Wikimedia. Esses pedidos não levam nenhum dado seu.</li>
+        </ul>
+      </div>
+      <div class="card glass">
+        <h3>Apagar</h3>
+        <p class="muted small">Apagar é definitivo e não tem volta. Desinstalar o app ou limpar os dados do site no navegador também apaga tudo.</p>
+        <div class="row">
+          <button class="btn btn--ghost" id="wipeResults">Apagar minhas personalidades salvas</button>
+          <button class="btn btn--danger" id="wipeAll">Apagar tudo (resultados, modelo e caches)</button>
+        </div>
       </div>
     </section>
   </main>

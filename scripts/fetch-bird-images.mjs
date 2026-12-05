@@ -5,6 +5,7 @@
  *   1. Imagem principal do artigo da espécie na Wikipédia (arquivo do Wikimedia Commons),
  *      aceita só se a licença for livre (CC BY, CC BY-SA, CC0, domínio público…).
  *   2. Foto padrão do táxon no iNaturalist com licença CC (cc-by, cc-by-sa, cc0).
+ *   3. Busca no Wikimedia Commons pelo nome científico (primeiro arquivo com licença livre).
  * Saída:
  *   assets/birds/<id>.webp     (máx. 640 px, WebP q≈78)
  *   src/db/birdImages.js       (mapa id → arquivo, autor, licença, fonte)
@@ -27,7 +28,9 @@ const UA = { 'User-Agent': 'bird-image-fetch/1.0 (GitHub Actions; open-source PW
 const FREE = /(cc[ -]?by|cc[ -]?0|cc-by-sa|creative commons|public domain|pd-|^pd$|no restrictions)/i;
 const NONFREE_INAT = /^(cc-by-nc|cc-by-nd|cc-by-nc-sa|cc-by-nc-nd)$/i;
 const birds = [...AMAZONIA_PANTANAL, ...MATA_ATLANTICA_CERRADO, ...GRUPOS_ECOLOGICOS];
+/** Remove tags HTML. */
 const strip = (s = '') => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+/** Pausa por alguns milissegundos. */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** fetch com novas tentativas e respeito ao limite de taxa (HTTP 429 / Retry-After). */
@@ -41,8 +44,10 @@ async function get(url) {
   }
   throw new Error('HTTP falhou: ' + url);
 }
+/** Busca e converte JSON com novas tentativas. */
 const json = async (url) => (await get(url)).json();
 
+/** Foto principal do artigo da espécie na Wikipédia, se a licença for livre. */
 async function fromWikipedia(b) {
   const api = 'https://en.wikipedia.org/w/api.php?';
   const q = await json(api + new URLSearchParams({ action: 'query', format: 'json', redirects: '1', prop: 'pageimages', piprop: 'name', titles: b.sci }));
@@ -63,6 +68,7 @@ async function fromWikipedia(b) {
   };
 }
 
+/** Foto padrão do táxon no iNaturalist, se a licença for CC livre. */
 async function fromINat(b) {
   const q = await json('https://api.inaturalist.org/v1/taxa?' + new URLSearchParams({ q: b.sci, rank: 'species', per_page: '1' }));
   const t = q.results?.[0];
@@ -76,6 +82,29 @@ async function fromINat(b) {
   };
 }
 
+/** Último recurso: busca no próprio Wikimedia Commons um arquivo com o nome científico e licença livre. */
+async function fromCommonsSearch(b) {
+  const api = 'https://commons.wikimedia.org/w/api.php?';
+  const q = await json(api + new URLSearchParams({
+    action: 'query', format: 'json', generator: 'search', gsrsearch: `"${b.sci}" filetype:bitmap`, gsrnamespace: '6', gsrlimit: '10',
+    prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '800'
+  }));
+  const pages = Object.values(q.query?.pages || {}).sort((x, y) => (x.index || 0) - (y.index || 0));
+  for (const p of pages) {
+    const ii = p.imageinfo?.[0];
+    const md = ii?.extmetadata || {};
+    const license = strip(md.LicenseShortName?.value);
+    if (!ii || !FREE.test(license)) continue;
+    return {
+      url: ii.thumburl || ii.url,
+      artist: strip(md.Artist?.value || 'Autor desconhecido').slice(0, 140),
+      license, licenseUrl: md.LicenseUrl?.value || '',
+      source: ii.descriptionurl, provider: 'Wikimedia Commons'
+    };
+  }
+  return null;
+}
+
 await mkdir(OUT, { recursive: true });
 // Incremental: mantém as fotos já baixadas (se o arquivo existir)
 let map = {};
@@ -87,6 +116,7 @@ for (const b of birds) {
   let meta = null;
   try { meta = await fromWikipedia(b); } catch (e) { console.warn('wiki', b.id, e.message); }
   if (!meta) { try { meta = await fromINat(b); } catch (e) { console.warn('inat', b.id, e.message); } }
+  if (!meta) { try { meta = await fromCommonsSearch(b); } catch (e) { console.warn('commons', b.id, e.message); } }
   if (!meta) { missing.push(b.id); console.log('✗', b.id); continue; }
   try {
     const r = await get(meta.url);

@@ -6,8 +6,10 @@
  * como imagem base do pipeline Img2Img quando a foto real ainda não está em cache.
  */
 
+/** Hash simples do id para variar a composição de cada ave. */
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+/** Clareia (amt>0) ou escurece (amt<0) uma cor hexadecimal. */
 function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
   let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
@@ -121,4 +123,5 @@ export function birdSvg(b, size = 512) {
 </svg>`;
 }
 
+/** Ilustração da ave como data URL (pronta para <img>). */
 export const birdSvgDataUrl = (b, size = 512) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(birdSvg(b, size));

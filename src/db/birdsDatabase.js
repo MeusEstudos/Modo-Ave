@@ -1,7 +1,7 @@
 /**
  * Modo Ave — Banco de dados local das aves (IndexedDB).
  *
- * 1. Catálogo completo: 77 espécies vindas dos 3 arquivos .md fornecidos,
+ * 1. Catálogo completo: 81 espécies vindas dos 3 arquivos .md fornecidos,
  *    enriquecidas via pesquisa (comportamento, ecologia, simbolismo, conservação,
  *    vetor de personalidade, arquétipo e atributos visuais para o SD-Turbo).
  * 2. Operações IndexedDB: popular/ler o catálogo, salvar e listar resultados
@@ -10,6 +10,7 @@
 import { AMAZONIA_PANTANAL } from './data/amazoniaPantanal.js';
 import { MATA_ATLANTICA_CERRADO } from './data/mataAtlanticaCerrado.js';
 import { GRUPOS_ECOLOGICOS } from './data/gruposEcologicos.js';
+import { MEMES } from './data/memes.js';
 import { birdSvgDataUrl } from '../ui/birdArt.js';
 
 export const AXES = [
@@ -20,34 +21,45 @@ export const AXES = [
   { key: 'expressividade', label: 'Expressividade', low: 'Discreto', high: 'Vibrante' }
 ];
 
-/** Frases de correlação comportamento ↔ personalidade por eixo (polo baixo / alto). */
+/**
+ * Frases de correlação comportamento ↔ personalidade por eixo (polo baixo / polo alto),
+ * escritas em tom de meme para o app ser um momento de descontração.
+ */
 const AXIS_TEXT = {
-  sociabilidade: ['você precisa de espaço próprio para pensar e prefere poucas conexões, mas profundas', 'você recarrega as energias entre pessoas e cria redes de apoio com facilidade'],
-  energia: ['você prefere um ritmo contemplativo, que lhe dá clareza, constância e fôlego longo', 'você vive em ritmo acelerado e transforma ideias em ação muito rápido'],
-  exploracao: ['você valoriza raízes, rotinas e territórios afetivos bem cuidados', 'você sente um chamado constante por novos horizontes, lugares e experiências'],
-  estrategia: ['você observa, analisa e só age quando enxerga o quadro completo', 'você decide pelo instinto e improvisa com uma confiança admirável'],
-  expressividade: ['você se expressa com sutileza, e suas palavras ganham peso justamente por serem bem escolhidas', 'você comunica o que sente com cor, intensidade e verdade']
+  sociabilidade: ['seu rolê favorito é receber um "cancelou?" e sentir alívio', 'você chama até o motorista do Uber pro churrasco'],
+  energia: ['seu modo padrão é "economia de bateria" (e tá tudo bem)', 'você vive como se a vida tivesse botão de velocidade 2x'],
+  exploracao: ['pedir o mesmo prato no mesmo restaurante é sua forma de aventura', 'você já pesquisou passagem só porque estava entediado(a) numa terça-feira'],
+  estrategia: ['você faz planilha até pra escolher o sabor da pizza', 'seu plano é "vamo que vamo" e, de algum jeito, sempre dá certo'],
+  expressividade: ['você responde áudio de 5 minutos com "kkk ok"', 'você manda áudio de 5 minutos pra contar o que almoçou']
 };
 
 const DB_NAME = 'modo-ave';
 const DB_VERSION = 1;
-export const CATALOG_VERSION = '2026.12.1';
+export const CATALOG_VERSION = '2026.12.3';
 
+/** Deixa a primeira letra minúscula (para emendar frases). */
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
-/** Monta o texto rico (3 parágrafos) da personalidade a partir dos dados pesquisados. */
-function composeDescription(r, vetor) {
+/**
+ * Monta o relatório (3 parágrafos) a partir dos dados pesquisados:
+ *  1. manchete-meme + essência da ave;
+ *  2. comportamento real da espécie "traduzido" em memes dos 3 eixos mais marcantes;
+ *  3. green flag, red flag, desafio e simbolismo cultural.
+ */
+function composeDescription(r, vetor, humor) {
+  // Ordena os eixos pelo quanto se afastam do centro (5) e pega os 3 mais marcantes
   const ranked = AXES.map((a, i) => ({ a, v: vetor[i], d: Math.abs(vetor[i] - 5) }))
     .sort((x, y) => y.d - x.d).slice(0, 3);
   const traits = ranked.map(({ a, v }) => AXIS_TEXT[a.key][v >= 5 ? 1 : 0]);
-  const p1 = r.essencia;
+  const p1 = `${humor.meme} ${r.essencia}`;
   const p2 = `Na natureza, essa ave mostra quem é: ${lowerFirst(r.social)} ${r.forrageio} ` +
-    `Esse jeito de viver ecoa no seu: ${traits[0]}; ${traits[1]}; e ${traits[2]}.`;
-  const p3 = `${r.sombra} Simbolicamente, ${lowerFirst(r.simbolismo)} Leve consigo o espírito de "${r.arq}": ` +
-    `${r.tracos.map((t) => t.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1')} — qualidades que já voam dentro de você.`;
+    `Traduzindo pro mundo dos humanos: ${traits[0]}, ${traits[1]} e ${traits[2]}.`;
+  const p3 = `🟢 Green flag: ${humor.green} 🚩 Red flag: ${humor.red} ${r.sombra} ` +
+    `E pra fechar com cultura: ${lowerFirst(r.simbolismo)}`;
   return [p1, p2, p3];
 }
 
+/** Monta o prompt em inglês para o SD-Turbo a partir dos atributos visuais da ave. */
 function buildPrompt(r) {
   return `artistic double exposure portrait of a person merged with a ${r.en}, ${r.visual}, feathers blending into the face and hair, ${r.cenario}, ` +
     'nature-tech editorial illustration, vibrant natural colors, soft cinematic light, highly detailed, masterpiece';
@@ -56,6 +68,7 @@ function buildPrompt(r) {
 /** Converte o registro compacto pesquisado para o esquema completo do banco. */
 function toRecord(r, origemArquivo) {
   const vetor = r.v;
+  const humor = MEMES[r.id] || { meme: '', green: r.tracos[0], red: r.sombra };
   const rec = {
     id: r.id,
     nomePopular: r.n,
@@ -81,7 +94,10 @@ function toRecord(r, origemArquivo) {
     vetor,
     arquetipo: r.arq,
     tracos: r.tracos,
-    descricaoPersonalidade: composeDescription(r, vetor),
+    descricaoPersonalidade: composeDescription(r, vetor, humor),
+    meme: humor.meme,
+    greenFlag: humor.green,
+    redFlag: humor.red,
     aiPromptEn: buildPrompt(r),
     paleta: r.cores,
     forma: r.forma,
@@ -103,13 +119,16 @@ export const BIRDS_BY_ID = Object.fromEntries(BIRDS.map((b) => [b.id, b]));
 
 let dbPromise = null;
 
+/** Converte uma requisição do IndexedDB em Promise. */
 function req(r) {
   return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
+/** Promise que resolve quando a transação do IndexedDB termina. */
 function txDone(tx) {
   return new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
 }
 
+/** Abre o banco "modo-ave" e cria as tabelas na primeira vez. */
 export function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
@@ -132,11 +151,13 @@ export function openDB() {
   return dbPromise;
 }
 
+/** Lê um valor da tabela de metadados. */
 export async function getMeta(key) {
   const db = await openDB();
   const v = await req(db.transaction('meta').objectStore('meta').get(key));
   return v ? v.value : undefined;
 }
+/** Grava um valor na tabela de metadados. */
 export async function setMeta(key, value) {
   const db = await openDB();
   const tx = db.transaction('meta', 'readwrite');
@@ -158,12 +179,14 @@ export async function seedBirds() {
   return true;
 }
 
+/** Lista todas as aves do banco (ou do catálogo em memória). */
 export async function getAllBirds() {
   const db = await openDB();
   const list = await req(db.transaction('birds').objectStore('birds').getAll());
   return list.length ? list : BIRDS;
 }
 
+/** Busca uma ave pelo id. */
 export async function getBird(id) {
   const db = await openDB();
   return (await req(db.transaction('birds').objectStore('birds').get(id))) || BIRDS_BY_ID[id];
@@ -193,17 +216,20 @@ export async function saveResult(result) {
   return rec;
 }
 
+/** Lista os resultados salvos, do mais recente ao mais antigo. */
 export async function listResults() {
   const db = await openDB();
   const all = await req(db.transaction('results').objectStore('results').getAll());
   return all.sort((a, b) => b.createdAt - a.createdAt);
 }
 
+/** Busca um resultado salvo pelo id. */
 export async function getResult(id) {
   const db = await openDB();
   return req(db.transaction('results').objectStore('results').get(id));
 }
 
+/** Apaga um resultado salvo. */
 export async function deleteResult(id) {
   const db = await openDB();
   const tx = db.transaction('results', 'readwrite');

@@ -6,6 +6,7 @@
  */
 import qrcode from '../../vendor/qrcode.mjs';
 
+/** URL pública do app (usada no QR Code e no rodapé do cartão). */
 export const APP_URL = (() => {
   try {
     const u = new URL('./', location.href);
@@ -21,9 +22,11 @@ const BIOME_SKY = {
   'Aves de Rapina': ['#0B1922', '#2A4A5E', '#A7C4D4'],
   'Aves Aquáticas, Marinhas e Não Voadoras': ['#0B2A3E', '#1F6E99', '#9FD4EC'],
   'Aves Canoras, Urbanas e Domésticas': ['#2A1E3A', '#6A4A8A', '#F2B98A'],
+  'Caatinga': ['#4A2A12', '#B5672A', '#F2C27A'],
   'Aves Neotropicais e Florestais': ['#0E3326', '#1E4D3B', '#3898EC']
 };
 
+/** Desenha um retângulo com cantos arredondados. */
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -34,6 +37,7 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+/** Quebra um texto em linhas que caibam na largura indicada. */
 function wrap(ctx, text, maxW) {
   // quebra em espaços e também após hífens (nomes como "Tucano-de-bico-verde")
   const words = text.split(/\s+/).flatMap((w) => w.split(/(?<=-)/).map((p, i) => (i ? '\u0000' + p : p)));
@@ -49,6 +53,7 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 
+/** Reduz o tamanho da fonte até o texto caber na largura. */
 function fitText(ctx, text, maxW, font, start, min = 28) {
   let size = start;
   do { ctx.font = font.replace('{s}', size); size -= 2; } while (ctx.measureText(text).width > maxW && size > min);
@@ -72,6 +77,7 @@ export function drawQR(ctx, text, x, y, size, dark = '#0B1922', light = '#FFFFFF
   }
 }
 
+/** Desenha silhuetas de aves voando no céu do cartão. */
 function flyingBirds(ctx, w, h, color, count, seed = 3) {
   let s = seed;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -91,6 +97,7 @@ function flyingBirds(ctx, w, h, color, count, seed = 3) {
   ctx.restore();
 }
 
+/** Desenha camadas de copas de árvores no rodapé do cartão. */
 function foliage(ctx, w, h, y0, colors) {
   ctx.save();
   for (let layer = 0; layer < 3; layer++) {
@@ -110,6 +117,7 @@ function foliage(ctx, w, h, y0, colors) {
   ctx.restore();
 }
 
+/** Fundo do cartão com gradiente do bioma e brilho da cor da ave. */
 function background(ctx, w, h, bird) {
   const sky = BIOME_SKY[bird.biomaOrigem] || BIOME_SKY['Aves Neotropicais e Florestais'];
   const g = ctx.createLinearGradient(0, 0, w * 0.3, h);
@@ -128,6 +136,7 @@ function background(ctx, w, h, bird) {
   foliage(ctx, w, h, h * 0.9, ['#0B2A1F', '#123D2C', '#1E4D3B']);
 }
 
+/** Desenha uma etiqueta arredondada com texto e retorna a largura. */
 function pill(ctx, text, x, y, { font = '600 30px "Plus Jakarta Sans"', bg = 'rgba(255,255,255,0.16)', fg = '#fff', padX = 24, h = 56 } = {}) {
   ctx.font = font;
   const w = ctx.measureText(text).width + padX * 2;
@@ -141,6 +150,7 @@ function pill(ctx, text, x, y, { font = '600 30px "Plus Jakarta Sans"', bg = 'rg
   return w;
 }
 
+/** Selo circular com o percentual de afinidade. */
 function badge(ctx, cx, cy, r, compat) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.35)';
@@ -163,6 +173,7 @@ function badge(ctx, cx, cy, r, compat) {
   ctx.textAlign = 'left';
 }
 
+/** Moldura da arte com sombra e cantos arredondados. */
 function artFrame(ctx, art, x, y, size, r = 48) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)';
@@ -179,6 +190,7 @@ function artFrame(ctx, art, x, y, size, r = 48) {
   ctx.restore();
 }
 
+/** Rodapé de divulgação com QR Code e link do app. */
 function footer(ctx, w, y, h, compact = false) {
   ctx.save();
   ctx.fillStyle = 'rgba(11,25,34,0.55)';
@@ -234,7 +246,7 @@ export async function renderCard({ art, bird, compat, format = 'stories' }) {
     ctx.globalAlpha = 0.85;
     ctx.fillText('MINHA AVE INTERIOR', 90, 120);
     ctx.globalAlpha = 1;
-    const size = 820, ax = (W - size) / 2, ay = 170;
+    const size = 720, ax = (W - size) / 2, ay = 165;
     artFrame(ctx, art, ax, ay, size);
     badge(ctx, ax + size - 40, ay + 40, 96, compat);
 
@@ -262,7 +274,19 @@ export async function renderCard({ art, bird, compat, format = 'stories' }) {
     y += 40;
     x = 90;
     for (const t of bird.tracos) x += pill(ctx, t, x, y, { bg: 'rgba(224,122,63,0.9)', font: '700 30px "Plus Jakarta Sans"' }) + 16;
-    footer(ctx, W, H - 330, 280);
+    // Manchete-meme da ave (até 3 linhas), o "print" engraçado do cartão
+    if (bird.meme) {
+      y += 112;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 34px "Plus Jakarta Sans"';
+      const lines = wrap(ctx, '“' + bird.meme + '”', W - 200).slice(0, 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      roundRect(ctx, 70, y - 50, W - 140, lines.length * 46 + 36, 24);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      lines.forEach((l, i) => ctx.fillText(l, 100, y + i * 46));
+    }
+    footer(ctx, W, H - 300, 260);
   } else {
     const size = 560, ax = 64, ay = 70;
     artFrame(ctx, art, ax, ay, size, 40);
@@ -296,6 +320,7 @@ export async function renderCard({ art, bird, compat, format = 'stories' }) {
   return c;
 }
 
+/** Converte um canvas em Blob (PNG ou JPEG). */
 export const canvasToBlob = (c, type = 'image/png', q = 0.95) => new Promise((r) => c.toBlob(r, type, q));
 
 /** Compartilha via Web Share API (com arquivo) ou faz download como fallback. */
@@ -314,6 +339,7 @@ export async function shareCard(canvas, bird) {
   return 'downloaded';
 }
 
+/** Baixa um Blob como arquivo. */
 export function downloadBlob(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

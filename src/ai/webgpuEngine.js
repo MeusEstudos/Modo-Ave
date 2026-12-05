@@ -34,6 +34,7 @@ export const MODEL_FILES = [
   { id: 'vae_decoder', path: 'vae_decoder/model.onnx', label: 'VAE Decoder', approx: 99_000_000 },
   { id: 'unet', path: 'unet/model.onnx', label: 'UNet (SD-Turbo)', approx: 1_730_000_000 }
 ];
+/** Nome do arquivo no OPFS (barras viram "__"). */
 const fileName = (f) => f.path.replace(/\//g, '__');
 const STATE_KEY = 'modo-ave.model-state.v1';
 
@@ -91,19 +92,23 @@ export async function detectHardware() {
 
 // ───────────────────────────── OPFS / Download ─────────────────────────────
 
+/** Abre (ou cria) a pasta do modelo no OPFS. */
 async function modelDir() {
   const root = await navigator.storage.getDirectory();
   return root.getDirectoryHandle(OPFS_DIR, { create: true });
 }
 
+/** Lê do localStorage quais arquivos do modelo já terminaram de baixar. */
 function loadState() {
   try { return JSON.parse(localStorage.getItem(STATE_KEY)) || {}; } catch { return {}; }
 }
+/** Grava o progresso do download no localStorage. */
 function saveState(s) { localStorage.setItem(STATE_KEY, JSON.stringify(s)); }
 
 /** Abstração de escrita: Worker + SyncAccessHandle (preferido) ou createWritable. */
 class OpfsWriter {
   constructor() { this.worker = null; this.seq = 0; this.pending = new Map(); this.writable = null; }
+  /** Abre o arquivo para escrita; retorna quantos bytes já existem (para retomar). */
   async open(name, keep) {
     try {
       if (!this.worker) {
@@ -126,6 +131,7 @@ class OpfsWriter {
       return size;
     }
   }
+  /** Envia um comando ao worker e aguarda a resposta. */
   call(msg, transfer) {
     return new Promise((res, rej) => {
       const id = ++this.seq;
@@ -133,10 +139,12 @@ class OpfsWriter {
       this.worker.postMessage({ id, ...msg }, transfer || []);
     });
   }
+  /** Escreve um pedaço do download no arquivo. */
   async write(u8) {
     if (this.mode === 'worker') { const buf = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength); return this.call({ cmd: 'write', chunk: buf }, [buf]); }
     return this.writable.write(u8);
   }
+  /** Fecha o arquivo garantindo que os dados foram gravados. */
   async close() {
     if (this.mode === 'worker' && this.worker) { await this.call({ cmd: 'close' }); }
     else if (this.writable) { await this.writable.close(); this.writable = null; }
@@ -149,6 +157,7 @@ class OpfsWriter {
  * Eventos (via onProgress): { fileId, fileLoaded, fileTotal, loaded, total, speed, state }
  */
 export class ModelManager {
+  /** Estado inicial do gerenciador. */
   constructor() {
     this.state = loadState(); // { [id]: { total, done } }
     this.controller = null;
@@ -158,6 +167,7 @@ export class ModelManager {
 
   totalBytes() { return MODEL_FILES.reduce((s, f) => s + (this.state[f.id]?.total || f.approx), 0); }
 
+  /** Verifica no OPFS o tamanho de cada arquivo e se o modelo está completo. */
   async status() {
     const out = { files: [], loaded: 0, total: 0, complete: true };
     let dir = null;
@@ -234,6 +244,7 @@ export class ModelManager {
 
   pause() { if (this.controller) this.controller.abort(); }
 
+  /** Apaga o modelo do OPFS e o runtime do cache. */
   async clear() {
     this.pause();
     const root = await navigator.storage.getDirectory();
@@ -243,6 +254,7 @@ export class ModelManager {
     releaseSessions();
   }
 
+  /** Guarda no cache o runtime ONNX/WebAssembly para rodar a IA offline. */
   async cacheRuntime() {
     if (!('caches' in window)) return;
     const cache = await caches.open(AI_RUNTIME_CACHE);
@@ -251,6 +263,7 @@ export class ModelManager {
     }
   }
 
+  /** Lê um arquivo do modelo do OPFS. */
   async readFile(id) {
     const f = MODEL_FILES.find((x) => x.id === id);
     const dir = await modelDir();
@@ -261,6 +274,7 @@ export class ModelManager {
 // ───────────────────────────── Tensores / fp16 ─────────────────────────────
 
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
+/** Converte um float32 para float16 (bits em Uint16). */
 function toHalf(v) {
   f32[0] = v;
   const x = u32[0];
@@ -272,13 +286,16 @@ function toHalf(v) {
   const h = sign | (exp << 10) | ((mant + 0x1000) >> 13);
   return h;
 }
+/** Converte float16 (bits em Uint16) para número JavaScript. */
 function fromHalf(h) {
   const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, m = h & 0x3ff;
   if (e === 0) return s * 2 ** -14 * (m / 1024);
   if (e === 31) return m ? NaN : s * Infinity;
   return s * 2 ** (e - 15) * (1 + m / 1024);
 }
+/** Converte um array float32 inteiro para float16. */
 const toF16Array = (a) => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = toHalf(a[i]); return o; };
+/** Normaliza a saída de um tensor (fp16 ou fp32) para Float32Array. */
 function toF32Array(data) {
   if (data instanceof Float32Array) return data;
   if (typeof Float16Array !== 'undefined' && data instanceof Float16Array) return Float32Array.from(data);
@@ -286,6 +303,7 @@ function toF32Array(data) {
   return Float32Array.from(data);
 }
 
+/** Ruído gaussiano determinístico (mesma semente, mesma arte). */
 function randn(n, seed) {
   // PRNG determinístico (mulberry32) + Box–Muller
   let a = seed >>> 0;
@@ -372,6 +390,7 @@ function tensorToCanvas(data, w, h) {
 
 // ───────────────────────────── Scheduler (Euler Ancestral) ─────────────────────────────
 
+/** Tabela de alphas acumulados do Stable Diffusion (1000 passos). */
 const ALPHAS_CUMPROD = (() => {
   // betas "scaled_linear" do Stable Diffusion: linspace(sqrt(0.00085), sqrt(0.012), 1000)^2
   const a = new Float64Array(1000);
@@ -380,6 +399,7 @@ const ALPHAS_CUMPROD = (() => {
   for (let i = 0; i < 1000; i++) { const b = (b0 + (b1 - b0) * (i / 999)) ** 2; prod *= 1 - b; a[i] = prod; }
   return a;
 })();
+/** Nível de ruído (sigma) de um timestep. */
 const sigmaAt = (t) => Math.sqrt((1 - ALPHAS_CUMPROD[t]) / ALPHAS_CUMPROD[t]);
 
 /**
@@ -398,6 +418,7 @@ export function img2imgTimesteps(steps, strength) {
 let ort = null;
 const sessions = {};
 
+/** Carrega o ONNX Runtime Web (WebGPU) local sob demanda. */
 async function loadOrt() {
   if (ort) return ort;
   ort = await import(/* webpackIgnore: true */ ORT_BASE + 'ort.webgpu.min.mjs');
@@ -414,6 +435,7 @@ const DIM_OVERRIDES = {
   vae_decoder: { batch_size: 1, num_channels_latent: 4, height_latent: 64, width_latent: 64 }
 };
 
+/** Cria (ou reaproveita) a sessão ONNX de um componente do modelo. */
 async function getSession(manager, id, onStatus) {
   if (sessions[id]) return sessions[id];
   const o = await loadOrt();
@@ -432,6 +454,7 @@ async function getSession(manager, id, onStatus) {
   return sessions[id];
 }
 
+/** Libera sessões ONNX e a memória de GPU associada. */
 export async function releaseSessions(ids = Object.keys(sessions)) {
   for (const id of ids) {
     if (sessions[id]) { try { await sessions[id].release(); } catch { /* ignore */ } delete sessions[id]; }
@@ -445,16 +468,19 @@ function inputType(sess, name, fallback) {
   return fallback;
 }
 
+/** Cria um tensor fp16 ou fp32 conforme o que o modelo espera. */
 function makeTensor(o, type, f32data, dims) {
   if (type === 'float16') return new o.Tensor('float16', toF16Array(f32data), dims);
   return new o.Tensor('float32', f32data instanceof Float32Array ? f32data : Float32Array.from(f32data), dims);
 }
+/** Cria o tensor do timestep no tipo exigido pela UNet. */
 function timestepTensor(o, type, t) {
   if (type === 'int64') return new o.Tensor('int64', BigInt64Array.from([BigInt(t)]), [1]);
   if (type === 'int32') return new o.Tensor('int32', Int32Array.from([t]), [1]);
   if (type === 'float16') return new o.Tensor('float16', Uint16Array.from([toHalf(t)]), [1]);
   return new o.Tensor('float32', Float32Array.from([t]), [1]);
 }
+/** Libera tensores da GPU imediatamente (evita falta de memória no celular). */
 const dispose = (...ts) => ts.forEach((t) => { try { t?.dispose?.(); } catch { /* ignore */ } });
 
 // ───────────────────────────── Pipeline SD-Turbo Img2Img ─────────────────────────────
@@ -462,6 +488,7 @@ const dispose = (...ts) => ts.forEach((t) => { try { t?.dispose?.(); } catch { /
 export class SDTurboPipeline {
   constructor(manager) { this.manager = manager; this.tokenizer = null; }
 
+  /** Carrega o tokenizador CLIP a partir dos arquivos no OPFS. */
   async loadTokenizer() {
     if (this.tokenizer) return this.tokenizer;
     const [v, m, s] = await Promise.all(['vocab', 'merges', 'special'].map((id) => this.manager.readFile(id).then((f) => f.text())));
@@ -608,6 +635,7 @@ export async function generateArt({ user, bird, birdRecord, strength = 0.55, ste
   return { canvas, engine: 'hybrid', note };
 }
 
+/** Amplia a arte de 512 para 768 px com suavização de alta qualidade. */
 function upscale(src, size) {
   const c = document.createElement('canvas');
   c.width = c.height = size;

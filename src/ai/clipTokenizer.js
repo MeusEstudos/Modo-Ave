@@ -41,6 +41,7 @@ export class ClipTokenizer {
     this.maxLength = 77;
   }
 
+  /** Aplica as fusões BPE a uma palavra, da mais prioritária para a menos. */
   bpe(token) {
     if (this.cache.has(token)) return this.cache.get(token);
     let word = [...token.slice(0, -1), token.slice(-1) + '</w>'];
@@ -65,6 +66,7 @@ export class ClipTokenizer {
     return word;
   }
 
+  /** Converte texto em ids de tokens (sem BOS/EOS). */
   encode(text) {
     const clean = text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
     const ids = [];

@@ -247,6 +247,16 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .dl__files li.done { color: var(--leaf); }
 .credits { font-size: .78rem; padding-left: 1em; max-height: 280px; overflow: auto; }
 
+/* ─── Humor: meme e flags ─── */
+.meme { margin: 14px 0; padding: 14px 18px; border-left: 5px solid var(--terracota); border-radius: var(--r-sm); background: var(--surface-strong); font-weight: 600; font-size: 1.05rem; text-align: left; }
+.flags { display: grid; gap: 8px; text-align: left; margin: 10px 0; }
+.flags span { padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border); font-size: .92rem; }
+
+/* ─── Análise geral das personalidades ─── */
+.analysis h3 { font-size: 1.5rem; }
+.analysis--bipolar { border: 2px solid var(--terracota); }
+.axis__range { position: absolute; top: 0; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--terracota) 55%, transparent); }
+
 /* ─── Toast ─── */
 .toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%); z-index: 50; background: var(--night); color: #fff;
   padding: 12px 20px; border-radius: 99px; font-weight: 600; font-size: .92rem; box-shadow: var(--shadow); animation: enter .3s; max-width: 90vw; }
