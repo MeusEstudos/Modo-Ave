@@ -83,10 +83,18 @@ async function fromINat(b) {
 }
 
 /** Último recurso: busca no próprio Wikimedia Commons um arquivo com o nome científico e licença livre. */
-async function fromCommonsSearch(b) {
+/**
+ * Ajustes manuais: espécies cuja foto automática ficou ruim (ex.: bando distante).
+ * Para elas, buscamos no Commons com um termo mais específico e ignoramos o arquivo rejeitado.
+ */
+const OVERRIDES = {
+  'periquito-australiano': { search: 'Melopsittacus undulatus male', reject: /Mount_Hope/i }
+};
+
+async function fromCommonsSearch(b, search = `"${b.sci}"`, reject = null) {
   const api = 'https://commons.wikimedia.org/w/api.php?';
   const q = await json(api + new URLSearchParams({
-    action: 'query', format: 'json', generator: 'search', gsrsearch: `"${b.sci}" filetype:bitmap`, gsrnamespace: '6', gsrlimit: '10',
+    action: 'query', format: 'json', generator: 'search', gsrsearch: `${search} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '10',
     prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '800'
   }));
   const pages = Object.values(q.query?.pages || {}).sort((x, y) => (x.index || 0) - (y.index || 0));
@@ -94,7 +102,7 @@ async function fromCommonsSearch(b) {
     const ii = p.imageinfo?.[0];
     const md = ii?.extmetadata || {};
     const license = strip(md.LicenseShortName?.value);
-    if (!ii || !FREE.test(license)) continue;
+    if (!ii || !FREE.test(license) || (reject && reject.test(ii.url))) continue;
     return {
       url: ii.thumburl || ii.url,
       artist: strip(md.Artist?.value || 'Autor desconhecido').slice(0, 140),
@@ -112,9 +120,12 @@ try { map = (await import('../src/db/birdImages.js')).BIRD_IMAGES || {}; } catch
 for (const id of Object.keys(map)) if (!existsSync(path.join(root, map[id].file))) delete map[id];
 const missing = [];
 for (const b of birds) {
+  const ov = OVERRIDES[b.id];
+  if (ov && map[b.id] && ov.reject.test(map[b.id].source || '')) delete map[b.id];
   if (map[b.id]) { console.log('=', b.id); continue; }
   let meta = null;
-  try { meta = await fromWikipedia(b); } catch (e) { console.warn('wiki', b.id, e.message); }
+  if (ov) { try { meta = await fromCommonsSearch(b, ov.search, ov.reject); } catch (e) { console.warn('override', b.id, e.message); } }
+  if (!meta) try { meta = await fromWikipedia(b); } catch (e) { console.warn('wiki', b.id, e.message); }
   if (!meta) { try { meta = await fromINat(b); } catch (e) { console.warn('inat', b.id, e.message); } }
   if (!meta) { try { meta = await fromCommonsSearch(b); } catch (e) { console.warn('commons', b.id, e.message); } }
   if (!meta) { missing.push(b.id); console.log('✗', b.id); continue; }
