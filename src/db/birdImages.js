@@ -736,13 +736,13 @@ export const BIRD_IMAGES = {
   },
   "periquito-australiano": {
     "file": "assets/birds/periquito-australiano.webp",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Budgerigar-_Mount_Hope.jpg/960px-Budgerigar-_Mount_Hope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "artist": "JJ Harrison",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Budgerigar-_Mount_Hope.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Melopsittacus_undulatus_mex180102.jpg/960px-Melopsittacus_undulatus_mex180102.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "Carlos Valenzuela",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Melopsittacus_undulatus_mex180102.jpg",
     "provider": "Wikimedia Commons",
-    "bytes": 95572
+    "bytes": 27896
   },
   "calopsita": {
     "file": "assets/birds/calopsita.webp",
