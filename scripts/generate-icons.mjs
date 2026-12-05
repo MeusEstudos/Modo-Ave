@@ -58,7 +58,7 @@ p{position:absolute;left:84px;top:390px;margin:0;font-size:28px;opacity:.9;max-w
 <div class="og"><div class="sun"></div>
 <div class="tag">MODO AVE</div>
 <h1>Descubra qual <em>ave</em> habita em você</h1>
-<p>Quiz de personalidade · 77 espécies · arte com IA local · 100% offline</p>
+<p>Quiz de personalidade · 81 espécies · arte com IA local · 100% offline</p>
 <img class="logo" src="${svgUrl}">
 <svg class="canopy" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 170V90q70-50 150-10t170-20q100-40 190 20t180-10q90-30 170 20t180-10q70-20 160 10V170Z" fill="#0B2A1F" opacity=".9"/></svg>
 </div>`, 1200, 630, 'og-thumbnail.png');

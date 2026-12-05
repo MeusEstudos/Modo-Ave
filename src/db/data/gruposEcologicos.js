@@ -1,5 +1,6 @@
 /**
  * Modo Ave — 27 espécies representativas por grupos ecológicos e morfológicos (arquivo 3 de 3).
+ * Inclui 4 espécies adicionais (ararinha-azul, carcará, tico-tico, guará) para completar 81.
  * Fonte base: "27 espécies representativas divididas pelos principais grupos ecológicos e morfológicos.md".
  * Observação: a seção 3 do arquivo original ("Aves Aquáticas, Marinhas e Não Voadoras") veio sem a tabela;
  * as 7 espécies dessa seção foram completadas via pesquisa seguindo a descrição do próprio arquivo
@@ -554,5 +555,86 @@ export const GRUPOS_ECOLOGICOS = [
     cores: ['#0B0B12', '#2A2A40', '#4A4A6A', '#8A8AB0'],
     visual: 'large glossy black raven with iridescent purple-blue sheen, shaggy throat feathers, heavy black beak',
     cenario: 'misty nordic mountain cliff', forma: 'perching'
+  },
+  // ─────────────────── 5. ESPÉCIES ADICIONAIS (ícones brasileiros) ───────────────────
+  {
+    id: 'ararinha-azul', n: 'Ararinha-azul', sci: 'Cyanopsitta spixii', en: "Spix's macaw",
+    bioma: 'Caatinga', origem: 'Brasil (Caatinga do norte da Bahia, matas de caraibeiras às margens de riachos)', tam: '55–57 cm', peso: '290–400 g',
+    dieta: 'Sementes e frutos da Caatinga, como pinhão-bravo, favela e baraúna.',
+    habitat: 'Matas ciliares de caraibeiras ao longo de riachos temporários em Curaçá (BA).',
+    social: 'Casais muito unidos que vivem em pequenos grupos e voam juntos entre as caraibeiras.',
+    voz: 'Chamados ásperos e repetidos "krá-ah", trocados entre o par em voo.',
+    forrageio: 'Busca sementes no alto das árvores e no chão seco da Caatinga.',
+    ninho: 'Ocos em troncos de caraibeiras antigas.',
+    papel: 'Dispersora de sementes e símbolo da recuperação da Caatinga.',
+    curiosidades: ['Foi declarada extinta na natureza em 2019, após o último macho selvagem desaparecer em 2000.', 'Em 2022, 20 aves criadas em cativeiro foram soltas na Bahia, e filhotes já nasceram livres.', 'Inspirou o personagem Blu, do filme "Rio".'],
+    simbolismo: 'Virou símbolo mundial da luta contra o tráfico de animais e da esperança de trazer espécies de volta.',
+    status: 'Extinta na natureza (IUCN EW) — em reintrodução',
+    v: [8, 5, 5, 4, 7], arq: 'A Esperança que Volta', tracos: ['Resiliente', 'Leal', 'Inspiradora'],
+    essencia: 'Você sabe recomeçar. Como a ararinha-azul, que desapareceu da natureza e voltou a voar na Caatinga, você carrega uma força silenciosa de renascimento e inspira as pessoas a não desistirem do que importa.',
+    sombra: 'Seu desafio é acreditar no próprio valor mesmo quando o mundo demora a perceber.',
+    cores: ['#4A7FC1', '#2D5E9E', '#9CB8D9', '#5A6E3A'],
+    visual: 'slender blue macaw with pale grey-blue head, darker blue wings and long tail, bare dark grey face',
+    cenario: 'dry caatinga with caraiba trees by a seasonal creek', forma: 'parrot'
+  },
+  {
+    id: 'carcara', n: 'Carcará', sci: 'Caracara plancus', en: 'southern crested caracara',
+    bioma: 'Aves de Rapina', origem: 'América do Sul (campos, cerrados, caatingas, praias e cidades)', tam: '49–59 cm (env. 120–130 cm)', peso: '0,8–1,6 kg',
+    dieta: 'Generalista: carcaças, insetos, lagartos, cobras, ovos, filhotes, peixes e até frutos.',
+    habitat: 'Áreas abertas de quase todo o Brasil, beiras de estrada, praias e lixões.',
+    social: 'Casais territoriais; às vezes formam grupos em fontes de alimento.',
+    voz: 'Grito rouco com a cabeça jogada para trás, que lembra o próprio nome.',
+    forrageio: 'Anda no chão como uma galinha, segue tratores e queimadas para pegar presas fugindo e rouba comida de outras aves.',
+    ninho: 'Grande plataforma de galhos em árvores altas ou palmeiras.',
+    papel: 'Limpa carcaças e controla pragas; um dos rapinantes mais adaptáveis.',
+    curiosidades: ['É um falcão que prefere andar a voar.', 'Aprendeu a seguir máquinas agrícolas para caçar.', 'Joga a cabeça para trás até encostar nas costas quando grita.'],
+    simbolismo: 'Imortalizado na canção "Carcará" ("pega, mata e come"), símbolo de força e resistência do sertanejo.',
+    status: 'Pouco preocupante (IUCN LC)',
+    v: [4, 7, 7, 9, 6], arq: 'O Sobrevivente Destemido', tracos: ['Astuto', 'Ousado', 'Resistente'],
+    essencia: 'Você encontra saída onde outros veem beco. Como o carcará, falcão do sertão que se adapta a tudo e não perde uma oportunidade, você é astuto, corajoso e resistente diante das dificuldades.',
+    sombra: 'Seu desafio é confiar mais nos outros e não carregar sozinho a luta pela sobrevivência.',
+    cores: ['#2B2420', '#F2E6D0', '#E8571F', '#8C7A62'],
+    visual: 'falcon with black cap crest, cream barred neck and chest, bright orange-red bare face, hooked pale beak',
+    cenario: 'dry sertão road with fence posts', forma: 'raptor'
+  },
+  {
+    id: 'tico-tico', n: 'Tico-tico', sci: 'Zonotrichia capensis', en: 'rufous-collared sparrow',
+    bioma: 'Aves Canoras, Urbanas e Domésticas', origem: 'América Latina (do México à Terra do Fogo)', tam: '13,5–15 cm', peso: '20–25 g',
+    dieta: 'Sementes de gramíneas, grãos e pequenos insetos.',
+    habitat: 'Jardins, quintais, campos e bordas de mata, do nível do mar a 4.000 m nos Andes.',
+    social: 'Casais territoriais e fiéis, que cantam o ano todo.',
+    voz: 'Canto curto e assobiado, com dialetos regionais que mudam de cidade para cidade.',
+    forrageio: 'Pula no chão revirando folhas e ciscando sementes.',
+    ninho: 'Taça discreta no chão ou em arbustos baixos.',
+    papel: 'Consumidor de sementes e insetos; muito parasitado pelo chupim.',
+    curiosidades: ['Seu topete e a "gravata" ferrugínea no pescoço são inconfundíveis.', 'O canto varia por região, e cientistas o usam para estudar dialetos das aves.', 'Muitas vezes cria filhotes de chupim sem perceber.'],
+    simbolismo: 'Personagem do choro "Tico-tico no Fubá", de Zequinha de Abreu, e símbolo do quintal brasileiro.',
+    status: 'Pouco preocupante (IUCN LC)',
+    v: [7, 6, 2, 5, 8], arq: 'A Alegria do Quintal', tracos: ['Simples', 'Fiel', 'Musical'],
+    essencia: 'Você transforma o cotidiano em música. Como o tico-tico, presença alegre dos quintais que canta o ano inteiro, você valoriza as coisas simples, é fiel aos seus e tem um jeito acolhedor que faz qualquer lugar parecer casa.',
+    sombra: 'Seu desafio é cuidar de si com a mesma dedicação com que cuida dos outros.',
+    cores: ['#8B5A2B', '#A0A0A0', '#2B2B2B', '#E8D9B5'],
+    visual: 'small sparrow with grey head, black stripes, small crest and rufous collar, streaked brown back',
+    cenario: 'brazilian backyard with fence and morning light', forma: 'perching'
+  },
+  {
+    id: 'guara', n: 'Guará', sci: 'Eudocimus ruber', en: 'scarlet ibis',
+    bioma: 'Aves Aquáticas, Marinhas e Não Voadoras', origem: 'Litoral norte da América do Sul (manguezais do Amapá ao Maranhão; reaparecendo em SP e SC)', tam: '55–63 cm', peso: '650–1.000 g',
+    dieta: 'Caranguejos, camarões, moluscos e pequenos peixes dos manguezais.',
+    habitat: 'Manguezais, estuários e planícies de lama do litoral.',
+    social: 'Muito gregário: vive em bandos e dorme em grandes revoadas vermelhas nos mangues.',
+    voz: 'Grasnados baixos, geralmente silencioso.',
+    forrageio: 'Sonda a lama com o bico curvo, guiado pelo tato.',
+    ninho: 'Colônias em árvores de mangue.',
+    papel: 'Indicador da saúde dos manguezais.',
+    curiosidades: ['O vermelho intenso vem dos pigmentos dos caranguejos que come.', 'Filhotes nascem pretos e ficam vermelhos com o tempo.', 'Voltou a se reproduzir em Santa Catarina e São Paulo após décadas desaparecido.'],
+    simbolismo: 'Ave nacional de Trinidad e Tobago; em tupi, "guará" significa "ave vermelha".',
+    status: 'Pouco preocupante (IUCN LC)',
+    v: [9, 6, 7, 7, 10], arq: 'A Chama do Manguezal', tracos: ['Radiante', 'Coletivo', 'Intenso'],
+    essencia: 'Você é cor viva no meio do grupo. Como o guará, que transforma o manguezal em uma revoada vermelha, você contagia as pessoas com sua energia, brilha mais em comunidade e não passa despercebido.',
+    sombra: 'Seu desafio é lembrar que sua luz não depende do aplauso do bando.',
+    cores: ['#E3262E', '#F25C4A', '#1A1A1A', '#7A1C1C'],
+    visual: 'brilliant scarlet ibis with long curved beak and black wing tips',
+    cenario: 'mangrove estuary at sunset', forma: 'wader'
   }
 ];

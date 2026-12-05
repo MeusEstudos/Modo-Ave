@@ -13,6 +13,7 @@
  * (roda no GitHub Actions: .github/workflows/fetch-bird-images.yml)
  */
 import { writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -29,14 +30,18 @@ const birds = [...AMAZONIA_PANTANAL, ...MATA_ATLANTICA_CERRADO, ...GRUPOS_ECOLOG
 const strip = (s = '') => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function json(url) {
-  for (let i = 0; i < 3; i++) {
+/** fetch com novas tentativas e respeito ao limite de taxa (HTTP 429 / Retry-After). */
+async function get(url) {
+  for (let i = 0; i < 6; i++) {
     const r = await fetch(url, { headers: UA });
-    if (r.ok) return r.json();
-    await sleep(1500 * (i + 1));
+    if (r.ok) return r;
+    const wait = Number(r.headers.get('retry-after')) * 1000 || 4000 * 2 ** i;
+    console.warn(`  HTTP ${r.status}, nova tentativa em ${Math.round(wait / 1000)}s`);
+    await sleep(Math.min(wait, 60000));
   }
   throw new Error('HTTP falhou: ' + url);
 }
+const json = async (url) => (await get(url)).json();
 
 async function fromWikipedia(b) {
   const api = 'https://en.wikipedia.org/w/api.php?';
@@ -64,7 +69,7 @@ async function fromINat(b) {
   const p = t?.default_photo;
   if (!p || !p.license_code || NONFREE_INAT.test(p.license_code)) return null;
   return {
-    url: (p.medium_url || p.url).replace('/square.', '/medium.'),
+    url: (p.medium_url || p.url).replace(/\/(square|medium|small)\./, '/large.'),
     artist: strip(p.attribution).slice(0, 140),
     license: p.license_code.toUpperCase(), licenseUrl: '',
     source: `https://www.inaturalist.org/taxa/${t.id}`, provider: 'iNaturalist'
@@ -72,23 +77,26 @@ async function fromINat(b) {
 }
 
 await mkdir(OUT, { recursive: true });
-const map = {};
+// Incremental: mantém as fotos já baixadas (se o arquivo existir)
+let map = {};
+try { map = (await import('../src/db/birdImages.js')).BIRD_IMAGES || {}; } catch { /* primeira execução */ }
+for (const id of Object.keys(map)) if (!existsSync(path.join(root, map[id].file))) delete map[id];
 const missing = [];
 for (const b of birds) {
+  if (map[b.id]) { console.log('=', b.id); continue; }
   let meta = null;
   try { meta = await fromWikipedia(b); } catch (e) { console.warn('wiki', b.id, e.message); }
   if (!meta) { try { meta = await fromINat(b); } catch (e) { console.warn('inat', b.id, e.message); } }
   if (!meta) { missing.push(b.id); console.log('✗', b.id); continue; }
   try {
-    const r = await fetch(meta.url, { headers: UA });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await get(meta.url);
     const buf = Buffer.from(await r.arrayBuffer());
     const out = await sharp(buf).rotate().resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
     await writeFile(path.join(OUT, `${b.id}.webp`), out);
     map[b.id] = { file: `assets/birds/${b.id}.webp`, ...meta, bytes: out.length };
     console.log('✔', b.id, meta.provider, meta.license, Math.round(out.length / 1024) + ' KB');
   } catch (e) { missing.push(b.id); console.log('✗', b.id, e.message); }
-  await sleep(300);
+  await sleep(1200);
 }
 
 const js = `/**
@@ -96,7 +104,7 @@ const js = `/**
  * Todas com licença livre; autor, licença e fonte são exibidos no app.
  * Espécies ausentes usam a ilustração SVG gerada localmente.
  */
-export const BIRD_IMAGES = ${JSON.stringify(map, null, 2)};
+export const BIRD_IMAGES = ${JSON.stringify(Object.fromEntries(birds.filter((b) => map[b.id]).map((b) => [b.id, map[b.id]])), null, 2)};
 `;
 await writeFile(path.join(root, 'src', 'db', 'birdImages.js'), js);
 console.log(`\nTotal: ${Object.keys(map).length}/${birds.length}. Sem foto livre: ${missing.join(', ') || 'nenhuma'}`);
