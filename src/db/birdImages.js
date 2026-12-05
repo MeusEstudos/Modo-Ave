@@ -44,6 +44,16 @@ export const BIRD_IMAGES = {
     "provider": "Wikimedia Commons",
     "bytes": 94112
   },
+  "mutum-cavalo": {
+    "file": "assets/birds/mutum-cavalo.webp",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Pauxi_tuberosa.jpg/960px-Pauxi_tuberosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "Gabriel Resende Veiga",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pauxi_tuberosa.jpg",
+    "provider": "Wikimedia Commons",
+    "bytes": 97956
+  },
   "uirapuru-verdadeiro": {
     "file": "assets/birds/uirapuru-verdadeiro.webp",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Cyphorhinus_arada_arada_-_Musician_wren%2C_Pte._Figueiredo%2C_Amazonas%2C_Brazil.jpg/960px-Cyphorhinus_arada_arada_-_Musician_wren%2C_Pte._Figueiredo%2C_Amazonas%2C_Brazil.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -723,6 +733,16 @@ export const BIRD_IMAGES = {
     "source": "https://www.inaturalist.org/taxa/11275",
     "provider": "iNaturalist",
     "bytes": 25476
+  },
+  "periquito-australiano": {
+    "file": "assets/birds/periquito-australiano.webp",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Budgerigar-_Mount_Hope.jpg/960px-Budgerigar-_Mount_Hope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "artist": "JJ Harrison",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Budgerigar-_Mount_Hope.jpg",
+    "provider": "Wikimedia Commons",
+    "bytes": 95572
   },
   "calopsita": {
     "file": "assets/birds/calopsita.webp",
