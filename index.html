@@ -82,11 +82,12 @@
       <div class="hero">
         <p class="eyebrow">Quiz de personalidade · IA no seu aparelho</p>
         <h1>Descubra qual <em>ave</em> habita em você</h1>
-        <p class="lead">10 perguntas rápidas, 81 espécies, um relatório de personalidade baseado em comportamento real — e uma arte sua fundida com a sua ave, criada direto no seu celular.</p>
+        <p class="lead">Quizzes rápidos sobre você no trabalho, no amor, na família, com os amigos e nas redes, 81 espécies, um relatório de personalidade baseado em comportamento real — e uma arte sua fundida com a sua ave, criada direto no seu celular.</p>
         <div class="hero__cta">
           <a class="btn btn--primary btn--xl" href="#quiz" id="startQuiz">Começar o quiz</a>
           <a class="btn btn--ghost" href="#diary">Minhas personalidades</a>
         </div>
+        <div id="resumeBanner"></div>
         <ul class="feature-list">
           <li><span><i data-icon="compass"></i></span> 5 eixos de comportamento</li>
           <li><span><i data-icon="feather"></i></span> 81 aves de 5 biomas e 4 grupos</li>
@@ -101,13 +102,29 @@
 
     <!-- ───────── QUIZ ───────── -->
     <section class="screen" id="screen-quiz" data-screen="quiz" hidden>
-      <div class="quiz">
+      <!-- Escolha da categoria (trabalho, amor, família…) e quizzes em andamento -->
+      <div class="quiz-picker" id="quizPicker">
+        <div class="section-head">
+          <h2>Qual lado seu vamos descobrir?</h2>
+          <p class="muted">Cada categoria é um quiz curto sobre um pedaço da sua vida. Faça vários e veja se você é a mesma ave em todos (spoiler: talvez não).</p>
+        </div>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+      <!-- Quiz em andamento -->
+      <div class="quiz" id="quizRunner" hidden>
         <div class="quiz__top">
           <button class="icon-btn" id="quizBack" aria-label="Pergunta anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress__bar" id="quizProgress"></div></div>
-          <span class="quiz__count" id="quizCount">1/10</span>
+          <div class="quiz__meta">
+            <div class="quiz__info"><span class="quiz__cat" id="quizCat"></span><span class="quiz__count" id="quizCount">Pergunta 1 de 10</span></div>
+            <div class="progress" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress__bar" id="quizProgress"></div></div>
+            <div class="quiz__left" id="quizLeft">Faltam 10 perguntas</div>
+          </div>
         </div>
         <div class="quiz__stage" id="quizStage" aria-live="polite"></div>
+        <div class="quiz__save">
+          <button class="btn btn--ghost" id="quizSaveLater"><i data-icon="bookmark"></i> Salvar e continuar depois</button>
+          <p class="muted small" id="quizAutosave">Seu progresso é salvo automaticamente neste aparelho a cada resposta.</p>
+        </div>
       </div>
     </section>
 

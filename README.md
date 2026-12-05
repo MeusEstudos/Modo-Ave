@@ -30,11 +30,11 @@ O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e
 ## Como funciona
 
 ```
-Quiz (10 perguntas) → Sua ave + % de afinidade → Selfie → Arte com IA local
+Escolha a categoria → Quiz (8 a 10 perguntas) → Sua ave + % de afinidade → Selfie → Arte com IA local
       → Relatório-meme + Cartão para Stories/Feed → Minhas personalidades aviárias
 ```
 
-1. **Quiz de personalidade e comportamento:** 10 situações do dia a dia, 4 respostas cada.
+1. **Categorias de quiz:** Geral (10 perguntas), No trabalho, No amor, Na família, Com os amigos e Nas redes sociais (8 perguntas cada), com 4 respostas por pergunta. Cada categoria tem seu próprio veredito-meme ("No trabalho, você é…").
 2. **Matching:** suas respostas viram um vetor em 5 eixos, comparado com o vetor de cada ave.
 3. **Selfie:** pela câmera (com guia oval) ou pela galeria. O rosto é centralizado automaticamente quando o navegador oferece detecção facial.
 4. **Fusão artística local:** SD-Turbo na GPU (WebGPU) ou, se não der, a Fusão Artística Híbrida (WebGL/Canvas).
@@ -45,7 +45,9 @@ Quiz (10 perguntas) → Sua ave + % de afinidade → Selfie → Arte com IA loca
 
 | Recurso | Detalhes |
 |---|---|
-| Quiz | 10 perguntas, micro-animações, voltar pergunta, barra de progresso |
+| Categorias | 6 quizzes temáticos (geral, trabalho, amor, família, amigos, redes sociais), com resultado-meme próprio de cada contexto |
+| Quiz | Micro-animações, voltar pergunta, barra de progresso com "Pergunta X de Y", quantas faltam e % concluído |
+| Salvar e continuar depois | O progresso é salvo a cada resposta. O botão "Salvar e continuar depois" volta para o início, e a tela inicial e a de categorias mostram o quiz pausado para continuar ou recomeçar |
 | Resultado-meme | Manchete-meme, green flag e red flag para cada uma das 81 aves |
 | Relatório | 3 parágrafos, gráfico dos 5 eixos (você × ave), ficha técnica, comportamento, curiosidades, simbolismo, conservação |
 | Aves secundárias | As 2 aves mais próximas, com % de afinidade |
@@ -73,6 +75,7 @@ O Modo Ave **não tem servidor, cadastro, login, anúncios nem rastreadores**. T
 | **Cache Storage** `modo-ave-ai-runtime-v1` | Runtime ONNX/WebAssembly (~29 MB) | Quando você baixa o modelo |
 | **Cache Storage** `modo-ave-bird-images-v1` | Fotos baixadas da Wikimedia (só se faltar alguma embutida) | Em segundo plano |
 | **localStorage** `modo-ave.model-state.v1` | Progresso do download do modelo | Durante o download |
+| **localStorage** `modo-ave.quiz-progress.v1` | Quizzes pausados: categoria, respostas já dadas e em qual pergunta parou | Até você terminar ou recomeçar o quiz (apagado automaticamente ao concluir) |
 
 **O que nunca sai do aparelho:** a selfie (processada só na memória e descartada), as respostas e os resultados.
 **O que o app baixa:** os próprios arquivos (GitHub Pages), o modelo de IA (Hugging Face, só sob pedido) e, se necessário, fotos livres da Wikipédia/Wikimedia. Nenhum desses pedidos envia dados da pessoa.
@@ -137,7 +140,8 @@ src/
     data/mataAtlanticaCerrado.js     25 espécies (arquivo .md 2)
     data/gruposEcologicos.js         27 espécies (arquivo .md 3) + 4 adicionais
     data/memes.js            manchete-meme, green flag e red flag de cada ave
-  quiz/quizEngine.js         perguntas, vetores, matching e análise geral
+  quiz/quizEngine.js         perguntas do quiz geral, vetores, matching e análise geral
+  quiz/categories.js         categorias (trabalho, amor, família, amigos, redes) e vereditos-meme
   ai/
     webgpuEngine.js          hardware, OPFS, sessões ONNX, pipeline Img2Img, orquestração
     clipTokenizer.js         tokenizador CLIP
@@ -169,10 +173,12 @@ Todo o código está comentado em português brasileiro.
 ## O quiz e o cálculo de afinidade
 
 - **5 eixos (0–10):** Sociabilidade (introspectivo ↔ comunitário), Energia/Ritmo (contemplativo ↔ intenso), Exploração (enraizado ↔ aventureiro), Estratégia (analítico ↔ intuitivo) e Expressividade (discreto ↔ vibrante).
-- Cada resposta soma pesos de −2 a +2. O total é normalizado para 0–10.
+- Cada resposta soma pesos de −2 a +2. O total é normalizado para 0–10, usando o máximo possível das perguntas da categoria respondida.
+- Todas as categorias usam os mesmos 5 eixos, então qualquer quiz cai no mesmo catálogo de 81 aves e dá para comparar "você no trabalho" com "você no amor".
+- **Veredito da categoria:** pega os 2 eixos mais marcantes (mais longe de 5) e mostra a frase-meme daquele polo no contexto escolhido.
 - **Ranking:** distância euclidiana com um ajuste por similaridade de cosseno (vetores centrados em 5).
 - **% de afinidade:** curva gaussiana sobre a distância, com um bônus de cosseno.
-- **Análise geral** (2+ resultados): média dos vetores, ave-síntese e amplitude de cada eixo. Amplitude ≥ 5 dá "bipolaridade aviária", ≥ 3 dá "modo migratório", e abaixo disso, "coerência de pombo-correio".
+- **Análise geral** (2+ resultados): média dos vetores, ave-síntese e amplitude de cada eixo. Amplitude ≥ 5 dá "bipolaridade aviária", ≥ 3 dá "modo migratório", e abaixo disso, "coerência de pombo-correio". Quando os extremos vêm de categorias diferentes, o texto cita os contextos ("No trabalho você é X, no amor vira Y") e aparece um **Raio-X por contexto** com a ave de cada categoria.
 
 ## Banco de aves
 

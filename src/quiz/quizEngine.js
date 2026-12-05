@@ -101,16 +101,21 @@ export const QUESTIONS = [
   }
 ];
 
-/** Máximo absoluto possível por eixo (para normalizar 0–10). */
-const MAX_ABS = AXES.map((_, k) =>
-  QUESTIONS.reduce((s, q) => s + Math.max(...q.a.map((o) => Math.abs(o.w[k]))), 0)
+/** Máximo absoluto possível por eixo num conjunto de perguntas (para normalizar 0–10). */
+const maxAbs = (questions) => AXES.map((_, k) =>
+  questions.reduce((s, q) => s + Math.max(...q.a.map((o) => Math.abs(o.w[k]))), 0)
 );
 
-/** Calcula o vetor do usuário (0–10) a partir dos índices das respostas. */
-export function computeUserVector(answers) {
+/**
+ * Calcula o vetor do usuário (0–10) a partir dos índices das respostas.
+ * @param {number[]} answers índice da resposta escolhida em cada pergunta
+ * @param {Array} [questions=QUESTIONS] perguntas da categoria respondida
+ */
+export function computeUserVector(answers, questions = QUESTIONS) {
+  const MAX_ABS = maxAbs(questions);
   const sum = [0, 0, 0, 0, 0];
   answers.forEach((ai, qi) => {
-    const opt = QUESTIONS[qi]?.a[ai];
+    const opt = questions[qi]?.a[ai];
     if (opt) opt.w.forEach((w, k) => { sum[k] += w; });
   });
   return sum.map((s, k) => {
@@ -167,7 +172,7 @@ export function axisLabel(k, v) {
  * @param {Array<{userVector:number[], birdId:string}>} results
  * @param {Array} birds catálogo
  */
-export function analyzeCollection(results, birds) {
+export function analyzeCollection(results, birds, prefixOf = () => '') {
   const vecs = results.map((r) => r.userVector).filter(Boolean);
   const avg = AXES.map((_, k) => vecs.reduce((s, v) => s + v[k], 0) / vecs.length);
   // Amplitude por eixo: diferença entre o maior e o menor valor já registrado
@@ -191,7 +196,12 @@ export function analyzeCollection(results, birds) {
     level = 'bipolar';
     icon = 'split';
     title = 'Bipolaridade aviária confirmada!';
-    text = `Num quiz você é ${name(v1.birdId)}, no outro vira ${name(v2.birdId)}. Seu eixo de ${axis.label} foi de ${f(top.min)} a ${f(top.max)} — uma montanha-russa digna de parque temático. ` +
+    // Se os dois extremos vieram de categorias diferentes, cita os contextos ("No trabalho… no amor…")
+    const p1 = prefixOf(v1.category), p2 = prefixOf(v2.category);
+    const opener = p1 && p2 && p1 !== p2
+      ? `${p1} você é ${name(v1.birdId)}, ${p2.charAt(0).toLowerCase() + p2.slice(1)} vira ${name(v2.birdId)}.`
+      : `Num quiz você é ${name(v1.birdId)}, no outro vira ${name(v2.birdId)}.`;
+    text = `${opener} Seu eixo de ${axis.label} foi de ${f(top.min)} a ${f(top.max)} — uma montanha-russa digna de parque temático. ` +
       'Diagnóstico 100% não-científico: você não tem uma ave interior, tem um aviário inteiro fazendo assembleia. Segunda você é coruja, sexta vira periquito na festa. E tudo bem: versatilidade também é superpoder.';
   } else if (top.range >= 3 && distinct.length >= 2) {
     level = 'migratorio';

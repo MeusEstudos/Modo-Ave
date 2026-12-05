@@ -229,10 +229,10 @@ function footer(ctx, w, y, h, compact = false) {
 
 /**
  * Renderiza o cartão.
- * @param {object} o { art: CanvasImageSource, bird, compat, format: 'stories'|'feed' }
+ * @param {object} o { art: CanvasImageSource, bird, compat, format: 'stories'|'feed', label: título do topo (ex.: 'MINHA AVE NO AMOR') }
  * @returns {Promise<HTMLCanvasElement>}
  */
-export async function renderCard({ art, bird, compat, format = 'stories' }) {
+export async function renderCard({ art, bird, compat, format = 'stories', label = 'MINHA AVE INTERIOR' }) {
   await document.fonts.ready;
   const W = 1080, H = format === 'stories' ? 1920 : 1080;
   const c = document.createElement('canvas');
@@ -244,7 +244,7 @@ export async function renderCard({ art, bird, compat, format = 'stories' }) {
   if (format === 'stories') {
     ctx.font = '700 30px "Plus Jakarta Sans"';
     ctx.globalAlpha = 0.85;
-    ctx.fillText('MINHA AVE INTERIOR', 90, 120);
+    ctx.fillText(label, 90, 120);
     ctx.globalAlpha = 1;
     const size = 720, ax = (W - size) / 2, ay = 165;
     artFrame(ctx, art, ax, ay, size);
@@ -296,7 +296,7 @@ export async function renderCard({ art, bird, compat, format = 'stories' }) {
     ctx.fillStyle = '#fff';
     ctx.font = '700 22px "Plus Jakarta Sans"';
     ctx.globalAlpha = 0.85;
-    ctx.fillText('MINHA AVE INTERIOR', tx, y);
+    ctx.fillText(label, tx, y, maxW);
     ctx.globalAlpha = 1;
     y += 70;
     ctx.font = '700 58px "Playfair Display"';

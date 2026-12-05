@@ -4,11 +4,12 @@
  */
 import { AXES, BIRDS, BIRDS_BY_ID, seedBirds, getAllBirds, saveResult, listResults, getResult, deleteResult } from './db/birdsDatabase.js';
 import { resolveImageMap, prefetchImages, countCachedImages, getBirdDrawable, getImageCredits, bundledCount } from './db/imageResolver.js';
-import { QUESTIONS, computeUserVector, matchBirds, axisLabel, analyzeCollection } from './quiz/quizEngine.js';
+import { computeUserVector, matchBirds, axisLabel, analyzeCollection } from './quiz/quizEngine.js';
 import { detectHardware, generateArt, modelManager, MODEL_FILES, OPFS_DIR } from './ai/webgpuEngine.js';
 import { renderCard, shareCard, downloadBlob, canvasToBlob } from './ui/cardGenerator.js';
 import { drawCover } from './ai/artFallback.js';
 import { ic, hydrateIcons } from './ui/icons.js';
+import { CATEGORIES, CATEGORIES_BY_ID, categoryVerdict } from './quiz/categories.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 /** Escapa caracteres especiais para inserir texto com segurança no HTML. */
@@ -18,6 +19,7 @@ const fmtMB = (b) => (b / 1e6 >= 1000 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6)
 
 const state = {
   birds: BIRDS,
+  category: null, // categoria do quiz em andamento (geral, trabalho, amor…)
   answers: [],
   qIndex: 0,
   match: null,
@@ -62,7 +64,8 @@ async function route() {
   if (name !== 'photo') stopCamera();
   for (const s of SCREENS) $(`#screen-${s}`).hidden = s !== name;
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  if (name === 'quiz') startQuiz();
+  if (name === 'quiz') startQuiz(param);
+  if (name === 'home') renderResumeBanner();
   if (name === 'reveal') renderReveal();
   if (name === 'photo') renderPhoto();
   if (name === 'report') param ? openSaved(param) : renderReport();
@@ -82,19 +85,107 @@ async function renderHeroBirds() {
 
 // ───────────────────────────── Quiz ─────────────────────────────
 
-/** Inicia o quiz do zero ou retoma de onde a pessoa parou. */
-function startQuiz() {
-  if (!$('#quizStage').dataset.active) { state.answers = []; state.qIndex = 0; }
+// O progresso de cada categoria fica no localStorage (só neste aparelho):
+// { [idCategoria]: { answers: number[], qIndex: number, updatedAt: number } }
+const PROGRESS_KEY = 'modo-ave.quiz-progress.v1';
+
+/** Lê todos os quizzes em andamento. */
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch { return {}; }
+}
+/** Grava (ou apaga, se `data` for null) o progresso de uma categoria. */
+function storeProgress(catId, data) {
+  const all = loadProgress();
+  if (data) all[catId] = { ...data, updatedAt: Date.now() }; else delete all[catId];
+  try {
+    if (Object.keys(all).length) localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
+    else localStorage.removeItem(PROGRESS_KEY);
+  } catch { /* armazenamento cheio ou bloqueado: segue sem salvar */ }
+}
+/** Salva o ponto atual do quiz que está aberto. */
+function saveCurrentProgress() {
+  if (!state.category || !state.answers.length) return;
+  storeProgress(state.category, { answers: state.answers.slice(), qIndex: state.qIndex });
+}
+
+/** Perguntas da categoria atual. */
+const currentQuestions = () => (CATEGORIES_BY_ID[state.category] || CATEGORIES[0]).questions;
+
+/**
+ * Entrada da tela de quiz. Sem parâmetro mostra a escolha de categoria;
+ * com `#quiz/<categoria>` abre (ou retoma) aquele quiz.
+ * @param {string} [catId]
+ * @param {boolean} [fresh] true = recomeça do zero, descartando o progresso salvo
+ */
+function startQuiz(catId, fresh = false) {
+  if (!catId || !CATEGORIES_BY_ID[catId]) { renderCategoryPicker(); return; }
+  $('#quizPicker').hidden = true;
+  $('#quizRunner').hidden = false;
+  // Mesma categoria já aberta na memória: só redesenha
+  if (state.category === catId && $('#quizStage').dataset.active && !fresh) { renderQuestion(); return; }
+  state.category = catId;
+  const saved = fresh ? null : loadProgress()[catId];
+  if (fresh) storeProgress(catId, null);
+  state.answers = saved ? saved.answers.slice() : [];
+  state.qIndex = saved ? Math.min(saved.qIndex, CATEGORIES_BY_ID[catId].questions.length - 1) : 0;
   $('#quizStage').dataset.active = '1';
+  if (saved) toast(`Continuando de onde você parou: pergunta ${state.qIndex + 1}.`);
   renderQuestion();
 }
 
-/** Desenha a pergunta atual com as 4 respostas. */
+/** Grade de categorias, com "continuar" para quem tem quiz pela metade. */
+function renderCategoryPicker() {
+  $('#quizPicker').hidden = false;
+  $('#quizRunner').hidden = true;
+  const prog = loadProgress();
+  $('#catGrid').innerHTML = CATEGORIES.map((c) => {
+    const p = prog[c.id];
+    const total = c.questions.length;
+    const done = p ? p.answers.filter((x) => x != null).length : 0;
+    const pct = Math.round((done / total) * 100);
+    return `<div class="cat glass${p ? ' cat--progress' : ''}">
+      <div class="cat__head"><span class="cat__icon">${ic(c.icon)}</span><div><h3>${esc(c.label)}</h3><small class="muted">${total} perguntas</small></div></div>
+      <p class="muted small">${esc(c.blurb)}</p>
+      ${p ? `<div class="cat__prog"><div class="progress progress--mini"><div class="progress__bar" style="width:${pct}%"></div></div><small>${done} de ${total} respondidas · ${pct}%</small></div>
+        <div class="row"><a class="btn btn--primary" href="#quiz/${c.id}">${ic('play')} Continuar</a><button class="btn btn--ghost" data-restart="${c.id}">${ic('restart')} Recomeçar</button></div>`
+      : `<a class="btn btn--soft" href="#quiz/${c.id}">Começar</a>`}
+    </div>`;
+  }).join('');
+  $('#catGrid').querySelectorAll('[data-restart]').forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.restart;
+    storeProgress(id, null);
+    if (state.category === id) delete $('#quizStage').dataset.active;
+    location.hash = `#quiz/${id}`;
+  }));
+}
+
+/** Banner na tela inicial quando existe algum quiz pela metade. */
+function renderResumeBanner() {
+  const prog = loadProgress();
+  const ids = Object.keys(prog).filter((id) => CATEGORIES_BY_ID[id]).sort((a, b) => prog[b].updatedAt - prog[a].updatedAt);
+  if (!ids.length) { $('#resumeBanner').innerHTML = ''; return; }
+  const c = CATEGORIES_BY_ID[ids[0]], p = prog[ids[0]];
+  const done = p.answers.filter((x) => x != null).length, total = c.questions.length;
+  $('#resumeBanner').innerHTML = `<a class="resume glass" href="#quiz/${c.id}">
+    <span class="cat__icon">${ic('bookmark')}</span>
+    <span class="resume__txt"><b>Continuar quiz: ${esc(c.label)}</b><small>${done} de ${total} respondidas${ids.length > 1 ? ` · +${ids.length - 1} em andamento` : ''}</small>
+    <span class="progress progress--mini"><span class="progress__bar" style="width:${Math.round((done / total) * 100)}%"></span></span></span>
+    ${ic('play')}</a>`;
+}
+
+/** Desenha a pergunta atual com as 4 respostas e atualiza a barra de progresso. */
 function renderQuestion() {
-  const i = state.qIndex, q = QUESTIONS[i];
-  $('#quizCount').textContent = `${i + 1}/${QUESTIONS.length}`;
-  $('#quizProgress').style.width = `${(i / QUESTIONS.length) * 100}%`;
-  $('#quizProgress').parentElement.setAttribute('aria-valuenow', i);
+  const qs = currentQuestions();
+  const cat = CATEGORIES_BY_ID[state.category];
+  const i = state.qIndex, q = qs[i];
+  const answered = state.answers.filter((x) => x != null).length;
+  const pct = Math.round((answered / qs.length) * 100);
+  const left = qs.length - answered;
+  $('#quizCat').innerHTML = `${ic(cat.icon)} ${esc(cat.label)}`;
+  $('#quizCount').textContent = `Pergunta ${i + 1} de ${qs.length}`;
+  $('#quizLeft').textContent = left === 0 ? 'Tudo respondido!' : left === 1 ? `Falta só 1 pergunta · ${pct}% concluído` : `Faltam ${left} perguntas · ${pct}% concluído`;
+  $('#quizProgress').style.width = `${pct}%`;
+  $('#quizProgress').parentElement.setAttribute('aria-valuenow', pct);
   $('#quizStage').innerHTML = `
     <div class="qcard glass">
       <div class="qcard__icon" aria-hidden="true">${ic(q.icon)}</div>
@@ -106,16 +197,19 @@ function renderQuestion() {
   $('#quizStage').querySelectorAll('.answer').forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.k), b)));
 }
 
-/** Registra a resposta escolhida, anima a saída do card e avança. */
+/** Registra a resposta escolhida, salva o progresso, anima a saída do card e avança. */
 function choose(k, btn) {
   if (navigator.vibrate) navigator.vibrate(12);
   btn.classList.add('chosen');
   state.answers[state.qIndex] = k;
+  const qs = currentQuestions();
+  const last = state.qIndex >= qs.length - 1;
+  if (!last) storeProgress(state.category, { answers: state.answers.slice(), qIndex: state.qIndex + 1 });
   const card = $('.qcard');
   setTimeout(() => {
     card.classList.add('out');
     setTimeout(() => {
-      if (state.qIndex < QUESTIONS.length - 1) { state.qIndex++; renderQuestion(); }
+      if (!last) { state.qIndex++; renderQuestion(); }
       else finishQuiz();
     }, 260);
   }, 220);
@@ -125,15 +219,26 @@ function choose(k, btn) {
 function finishQuiz() {
   $('#quizProgress').style.width = '100%';
   delete $('#quizStage').dataset.active;
-  const vec = computeUserVector(state.answers);
+  storeProgress(state.category, null); // quiz concluído: não precisa mais do progresso
+  const vec = computeUserVector(state.answers, currentQuestions());
   state.match = matchBirds(vec, state.birds);
+  state.match.category = state.category;
   state.art = null; state.savedId = null; state.photo = null;
   location.hash = '#reveal';
 }
 
-/** Botão voltar do quiz: pergunta anterior ou volta ao início. */
+/** Botão voltar do quiz: pergunta anterior ou volta para a escolha de categoria. */
 $('#quizBack').addEventListener('click', () => {
-  if (state.qIndex > 0) { state.qIndex--; renderQuestion(); } else { delete $('#quizStage').dataset.active; location.hash = '#home'; }
+  if (state.qIndex > 0) { state.qIndex--; saveCurrentProgress(); renderQuestion(); }
+  else { delete $('#quizStage').dataset.active; location.hash = '#quiz'; }
+});
+
+/** "Salvar e continuar depois": grava o ponto atual e volta para o início. */
+$('#quizSaveLater').addEventListener('click', () => {
+  if (state.answers.length) storeProgress(state.category, { answers: state.answers.slice(), qIndex: state.qIndex });
+  delete $('#quizStage').dataset.active;
+  toast(state.answers.length ? 'Progresso salvo! É só voltar quando quiser.' : 'Nada respondido ainda, mas a categoria fica te esperando.');
+  location.hash = '#home';
 });
 
 // ───────────────────────────── Revelação ─────────────────────────────
@@ -142,11 +247,13 @@ $('#quizBack').addEventListener('click', () => {
 async function renderReveal() {
   const { main, secondary } = state.match;
   const b = main.bird;
+  const cat = CATEGORIES_BY_ID[state.match.category] || CATEGORIES[0];
+  const verdict = categoryVerdict(cat.id, state.match.userVector, b);
   const img = await birdImgSrc(b);
   const minis = await Promise.all(secondary.map(async (s) => `
     <div class="mini glass"><img src="${(await birdImgSrc(s.bird)).src}" alt=""><div><b>${esc(s.bird.nomePopular)}</b><small>${s.compat}% de afinidade</small></div></div>`));
   $('#revealBox').innerHTML = `
-    <p class="eyebrow">Sua ave interior é…</p>
+    <p class="eyebrow">${esc(cat.eyebrow)}</p>
     <div class="reveal__img"><img src="${img.src}" alt="${esc(b.nomePopular)}"></div>
     <span class="compat">${main.compat}% de afinidade</span>
     <h1>${esc(b.nomePopular)}</h1>
@@ -154,6 +261,7 @@ async function renderReveal() {
     <div class="archetype">${esc(b.arquetipo)}</div>
     <blockquote class="meme">“${esc(b.meme)}”</blockquote>
     <p class="lead">${esc(b.descricaoPersonalidade[0].replace(b.meme, '').trim())}</p>
+    ${cat.id !== 'geral' ? `<div class="verdict glass"><b>${ic(cat.icon)} ${esc(verdict.headline)}</b><ul>${verdict.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
     <div class="flags"><span>${ic('circle', 'ico--ok')} ${esc(b.greenFlag)}</span><span>${ic('flag', 'ico--bad')} ${esc(b.redFlag)}</span></div>
     <p class="muted small" style="margin-top:18px">Também combinam com você:</p>
     <div class="secondary">${minis.join('')}</div>
@@ -162,7 +270,8 @@ async function renderReveal() {
     </div>
     <div class="row" style="justify-content:center">
       <button class="btn btn--ghost" id="revealSkip">Ver relatório sem foto</button>
-      <a class="btn btn--ghost" href="#quiz" id="redo">Refazer quiz</a>
+      <a class="btn btn--ghost" href="#quiz/${cat.id}" id="redo">Refazer quiz</a>
+      <a class="btn btn--ghost" href="#quiz">Outra categoria</a>
     </div>`;
   $('#revealSkip').addEventListener('click', () => runGeneration(null));
 }
@@ -333,9 +442,12 @@ async function renderReport(saved = null) {
   const data = saved || {
     birdId: state.match.main.bird.id, compat: state.match.main.compat,
     secondary: state.match.secondary.map((s) => ({ id: s.bird.id, compat: s.compat })),
-    userVector: state.match.userVector, engine: state.engine, engineNote: state.engineNote, imageCredit: state.imageCredit
+    userVector: state.match.userVector, category: state.match.category || 'geral', engine: state.engine, engineNote: state.engineNote, imageCredit: state.imageCredit
   };
   const bird = BIRDS_BY_ID[data.birdId];
+  const cat = CATEGORIES_BY_ID[data.category] || CATEGORIES[0];
+  const verdict = categoryVerdict(cat.id, data.userVector, bird);
+  state.reportCategory = cat.id;
   const secs = await Promise.all(data.secondary.map(async (s) => {
     const b2 = BIRDS_BY_ID[s.id];
     return `<div class="mini glass"><img src="${(await birdImgSrc(b2)).src}" alt=""><div><b>${esc(b2.nomePopular)}</b><small>${s.compat}% · ${esc(b2.arquetipo)}</small></div></div>`;
@@ -365,13 +477,14 @@ async function renderReport(saved = null) {
     </div>
     <div class="report__right">
       <header class="report__head">
-        <p class="eyebrow">Relatório de Personalidade</p>
+        <p class="eyebrow">Relatório de Personalidade · ${esc(cat.label)}</p>
         <h1>${esc(bird.nomePopular)}</h1>
         <div class="sci">${esc(bird.nomeCientifico)}</div>
         <div class="archetype">${esc(bird.arquetipo)}</div>
         <div class="chips">${bird.tracos.map((t) => `<span class="chip chip--accent">${esc(t)}</span>`).join('')}</div>
         <blockquote class="meme">“${esc(bird.meme)}”</blockquote>
       </header>
+      ${cat.id !== 'geral' ? `<section class="card glass verdict"><h3>${ic(cat.icon)} ${esc(verdict.headline)}</h3><ul>${verdict.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></section>` : ''}
       <section class="card glass">${bird.descricaoPersonalidade.map((p) => `<p>${esc(p)}</p>`).join('')}</section>
       <section class="card glass"><h3>Seus 5 eixos</h3>${axesHtml(data.userVector, bird)}</section>
       <section class="card glass">
@@ -439,7 +552,8 @@ async function renderReport(saved = null) {
 
 /** Renderiza o cartão em alta resolução e mostra uma prévia reduzida. */
 async function drawCardPreview(bird, compat) {
-  const card = await renderCard({ art: state.art, bird, compat, format: state.cardFormat });
+  const cat = CATEGORIES_BY_ID[state.reportCategory] || CATEGORIES[0];
+  const card = await renderCard({ art: state.art, bird, compat, format: state.cardFormat, label: cat.cardLabel });
   state.cardCanvas = card;
   const prev = $('#cardPreview');
   prev.innerHTML = '';
@@ -484,7 +598,8 @@ async function renderDiary() {
     const url = URL.createObjectURL(r.artBlob);
     diaryUrls.push(url);
     const d = new Date(r.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-    return `<a class="entry" href="#report/${r.id}"><img src="${url}" alt=""><div><b>${esc(b?.nomePopular || r.birdId)}</b><small>${r.compat}% · ${d}</small></div></a>`;
+    const cat = CATEGORIES_BY_ID[r.category || 'geral'];
+    return `<a class="entry" href="#report/${r.id}"><img src="${url}" alt=""><div><span class="entry__cat">${ic(cat.icon)} ${esc(cat.label)}</span><b>${esc(b?.nomePopular || r.birdId)}</b><small>${r.compat}% · ${d}</small></div></a>`;
   }).join('');
 }
 
@@ -495,7 +610,11 @@ async function renderCollectionAnalysis(list) {
     box.innerHTML = list.length === 1 ? '<p class="note">Salve mais um quiz para liberar a análise geral das suas personalidades aviárias.</p>' : '';
     return;
   }
-  const a = analyzeCollection(list, state.birds);
+  const a = analyzeCollection(list, state.birds, (id) => CATEGORIES_BY_ID[id || 'geral']?.prefix || '');
+  // Raio-X por contexto: a ave mais recente de cada categoria já respondida
+  const byCat = {};
+  list.forEach((r) => { const id = r.category || 'geral'; if (!byCat[id]) byCat[id] = r; });
+  const contexts = CATEGORIES.filter((c) => byCat[c.id]);
   const syn = a.synthesis.bird;
   const img = await birdImgSrc(syn);
   box.innerHTML = `
@@ -504,6 +623,8 @@ async function renderCollectionAnalysis(list) {
       <h3>${ic(a.icon)} ${esc(a.title)}</h3>
       <p>${esc(a.text)}</p>
       <div class="mini" style="padding:0;margin:14px 0"><img src="${img.src}" alt=""><div><b>Sua ave-síntese: ${esc(syn.nomePopular)}</b><small>${esc(syn.arquetipo)} · a média de todas as suas versões</small></div></div>
+      ${contexts.length >= 2 ? `<h4 style="margin:12px 0 6px">Raio-X por contexto</h4>
+      <ul class="contexts">${contexts.map((c) => `<li>${ic(c.icon)} <span>${esc(c.label)}</span><b>${esc(BIRDS_BY_ID[byCat[c.id].birdId]?.nomePopular || '')}</b></li>`).join('')}</ul>` : ''}
       <h4 style="margin:12px 0 6px">Oscilação por eixo</h4>
       <div class="axes">${a.ranges.slice().sort((x, y) => x.k - y.k).map((r) => `
         <div class="axis">
@@ -555,7 +676,7 @@ async function renderDataReport() {
   }
   // localStorage
   const ls = Object.keys(localStorage).filter((k) => k.startsWith('modo-ave'));
-  rows.push(['localStorage', ls.length ? ls.join(', ') : 'nada', 'Só o progresso do download do modelo (quais arquivos já terminaram).']);
+  rows.push(['localStorage', ls.length ? ls.join(', ') : 'nada', 'Progresso do download do modelo de IA e os quizzes pausados com "Salvar e continuar depois" (categoria, respostas dadas e em qual pergunta parou).']);
   rows.push(['Câmera', 'não armazena', 'O vídeo fica só na memória enquanto a câmera está aberta e é desligado ao capturar ou sair da tela.']);
   $('#storageReport').innerHTML = `<dl class="facts">${rows.map(([k, v, d]) => `<div class="wide"><dt>${esc(k)}</dt><dd>${esc(v)}</dd>${d ? `<p class="muted small" style="margin:4px 0 0">${esc(d)}</p>` : ''}</div>`).join('')}</dl>`;
   if (navigator.storage?.estimate) {
