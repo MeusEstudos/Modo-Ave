@@ -1,5 +1,3 @@
-# Modo Ave
-
 [![Modo Ave: descubra qual ave habita em você](og-thumbnail-v3.jpg)](https://meusestudos.github.io/ModoAve/)
 
 > **Descubra qual ave habita em você.** E dê risada no caminho.
