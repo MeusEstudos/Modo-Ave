@@ -329,3 +329,6 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .where code, .app-footer code { font-size: .82em; background: rgba(46, 125, 91, .1); padding: 1px 5px; border-radius: 6px; }
 .app-footer__copy { flex-basis: 100%; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--border); text-align: center; font-size: .78rem; }
 .app-footer__copy a { font-weight: 700; }
+.app-footer__copy { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.app-footer__badge { display: inline-flex; line-height: 0; }
+.app-footer__badge img { display: block; height: 20px; width: auto; }

@@ -1,5 +1,7 @@
 # Modo Ave
 
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
 [![Modo Ave: descubra qual ave habita em você](og-thumbnail-v3.jpg)](https://meusestudos.github.io/ModoAve/)
 
 > **Descubra qual ave habita em você.** E dê risada no caminho.
@@ -32,8 +34,8 @@ O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e
 10. [Publicação (GitHub Pages)](#publicação-github-pages)
 11. [Compatibilidade](#compatibilidade)
 12. [Guia de manutenção manual](#guia-de-manutenção-manual)
-13. [Créditos e licenças](#créditos-e-licenças)
-14. [Autoria](#autoria)
+13. [Créditos de terceiros](#créditos-de-terceiros)
+14. [Licença](#licença)
 
 ---
 
@@ -72,7 +74,7 @@ Escolha a categoria → Quiz (8 a 10 perguntas) → Sua ave + % de afinidade →
 | Tema | Claro e escuro automáticos, layout mobile-first e responsivo |
 | Cenário | Céu, sol, copas de árvores em camadas com parallax e um beija-flor animado (WebP com transparência) pairando no topo |
 | Ícones | Ícones SVG próprios (sem emojis), que seguem a cor do tema |
-| Rodapé | Em todas as telas: aviso de onde ficam os dados e "Todos os direitos reservados © Marina Micas Jardim 2026" com link para o LinkedIn |
+| Rodapé | Em todas as telas: aviso de onde ficam os dados, selo da licença CC BY-NC-SA 4.0 (leva ao texto da licença) e "© 2026 Desenvolvido por Marina Micas Jardim." com link para o LinkedIn |
 | Prévia do link | Imagem Open Graph 1200×630 em JPEG leve (~60 KB), com o ícone centralizado para funcionar no recorte quadrado do WhatsApp |
 
 ## Privacidade: onde cada dado fica
@@ -157,6 +159,9 @@ favicon.svg                  ícone vetorial (metade pessoa, metade arara)
 icons/  og-thumbnail-v3.jpg     ícones PNG e imagem social, gerados a partir do SVG
 assets/birds/*.webp          fotos embutidas das aves (licenças livres)
 assets/beija-flor.webp       beija-flor animado do fundo (convertido do GIF enviado pela autora)
+assets/badge-cc-by-nc-sa.svg selo da licença usado no rodapé
+LICENSE.md                   licença CC BY-NC-SA 4.0 (texto oficial inserido pelo workflow license-text.yml)
+.github/workflows/license-text.yml  insere o texto legal oficial da licença no LICENSE.md
 fonts/  vendor/              fontes e bibliotecas locais
 src/
   main.js                    controlador da SPA (rotas por hash, telas, eventos)
@@ -260,7 +265,7 @@ Não há etapa de build: cada arquivo é servido como está. Depois de qualquer 
 | Cores, fontes e espaçamentos | variáveis no topo de `src/styles/main.css` | Há um bloco para o modo escuro |
 | Trocar o beija-flor do fundo | `assets/beija-flor.webp` + `.scene__hummer` em `main.css` | WebP animado com transparência, ~180 px de largura. Mantenha o arquivo abaixo de ~300 KB |
 | Mudar o ícone do app | `favicon.svg` e depois `node scripts/generate-icons.mjs` | O script regera `icons/*.png` e a imagem de prévia. Se a imagem de prévia mudar, troque o nome do arquivo (ex.: `-v4`) em `index.html`, `manifest.json`, `sw.js` e aqui, para furar o cache das redes sociais |
-| Rodapé e direitos autorais | `<footer class="app-footer">` em `index.html` | |
+| Rodapé e licença | `<footer class="app-footer">` em `index.html` | O selo é o arquivo local `assets/badge-cc-by-nc-sa.svg` (funciona offline e não faz pedido a terceiros) |
 | Endereço do site mudou (repositório renomeado) | `APP_URL` em `src/ui/cardGenerator.js` e as meta tags `og:*`/`twitter:*` em `index.html` | O QR Code e o texto de compartilhamento usam `APP_URL` |
 | Novo local de armazenamento | `renderDataReport` em `src/main.js`, a tela "Seus dados" em `index.html` e a tabela de privacidade deste README | Mantenha a transparência: tudo o que for salvo precisa aparecer nos três lugares |
 
@@ -268,9 +273,10 @@ Não há etapa de build: cada arquivo é servido como está. Depois de qualquer 
 
 **Checklist antes de publicar:** fazer um quiz completo; pausar e retomar um quiz; gerar a arte com uma foto; salvar dois resultados e ver a análise geral; abrir "Seus dados"; recarregar sem internet (aba Network › Offline) para conferir o modo offline; olhar no celular (ou em 390 px de largura) e no modo escuro.
 
-## Créditos e licenças
+## Créditos de terceiros
 
-- **Modo Ave (código, design, textos, quizzes, memes, ícones e identidade visual):** © 2026 Marina Micas Jardim, **todos os direitos reservados** (veja `LICENSE`). Não é permitido copiar, modificar, redistribuir ou criar obras derivadas sem autorização por escrito. Os componentes de terceiros abaixo continuam sob as licenças dos seus autores.
+Estes componentes continuam sob as licenças dos seus autores (não são cobertos pela CC BY-NC-SA do projeto):
+
 - **Fotos das aves:** Wikimedia Commons e iNaturalist, só com licenças livres (CC BY, CC BY-SA, CC0 ou domínio público). Autor, licença e link da fonte de cada foto aparecem no app (tela IA Offline › Créditos) e em `src/db/birdImages.js`.
 - **Modelo SD-Turbo:** © Stability AI, sob a licença da Stability AI (uso não comercial e Community License). Leia os termos antes de qualquer uso comercial.
 - **Bibliotecas:** ONNX Runtime Web (MIT, Microsoft), qrcode-generator (MIT, Kazuhiko Arase).
@@ -278,6 +284,15 @@ Não há etapa de build: cada arquivo é servido como está. Depois de qualquer 
 - **Dados:** listas originais da autora do projeto, enriquecidas com Wikiaves, Wikipédia, BirdLife International/IUCN e ICMBio.
 - **Beija-flor animado:** GIF fornecido pela autora do projeto, convertido para WebP animado.
 
-## Autoria
+## Licença
 
-Todos os direitos reservados © [Marina Micas Jardim](https://www.linkedin.com/in/marinamicas/) 2026.
+Copyright © 2026 Marina Micas Jardim | marinamicas
+
+Este projeto está licenciado sob a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+
+- **Compartilhar e adaptar:** você pode copiar, redistribuir e criar modificações a partir deste código.
+- **Dar os devidos créditos:** atribua a autoria a Marina Micas Jardim | marinamicas, indique se houve alterações e inclua um link para https://github.com/MeusEstudos/ModoAve.
+- **Uso não comercial:** não é permitido usar este material ou suas modificações para fins comerciais.
+- **Compartilha igual:** modificações devem ser distribuídas sob esta mesma licença.
+
+Consulte o arquivo [LICENSE](./LICENSE.md) ou o [texto oficial da licença](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).

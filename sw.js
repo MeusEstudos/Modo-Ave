@@ -6,7 +6,7 @@
  *  • Cache-first para fotos das aves (Wikimedia Commons) e para o runtime do ONNX (WASM).
  *  • Os pesos do SD-Turbo NÃO passam por aqui: ficam no OPFS (gerenciados por webgpuEngine.js).
  */
-const VERSION = 'v1.7.0';
+const VERSION = 'v1.7.1';
 const SHELL_CACHE = `modo-ave-shell-${VERSION}`;
 const IMAGE_CACHE = 'modo-ave-bird-images-v1';
 const AI_RUNTIME_CACHE = 'modo-ave-ai-runtime-v1';
@@ -17,6 +17,7 @@ const SHELL = [
   './manifest.json',
   './favicon.svg?v=2',
   './assets/beija-flor.webp',
+  './assets/badge-cc-by-nc-sa.svg',
   './icons/icon-192.png?v=2',
   './icons/icon-512.png?v=2',
   './icons/icon-maskable-512.png?v=2',

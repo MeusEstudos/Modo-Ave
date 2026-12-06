@@ -1,0 +1,36 @@
+# Insere o texto legal oficial da CC BY-NC-SA 4.0 no LICENSE.md.
+# Roda quando o LICENSE.md muda (ou manualmente) e só age se o texto ainda não estiver lá.
+name: Texto legal da licença
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['LICENSE.md', '.github/workflows/license-text.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  legalcode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa e insere o texto oficial
+        run: |
+          if grep -q "Attribution-NonCommercial-ShareAlike 4.0 International Public License" LICENSE.md; then
+            echo "O texto legal já está no LICENSE.md."; exit 0
+          fi
+          curl -fsSL https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt -o legalcode.txt
+          grep -q "Attribution-NonCommercial-ShareAlike 4.0 International Public License" legalcode.txt
+          { echo; echo '```text'; cat legalcode.txt; echo '```'; } >> LICENSE.md
+          rm legalcode.txt
+      - name: Salva no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LICENSE.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Adiciona o texto legal oficial da CC BY-NC-SA 4.0 ao LICENSE.md"
+          git pull --rebase
+          git push
