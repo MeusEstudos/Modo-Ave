@@ -70,17 +70,18 @@ a { color: inherit; }
 .scene__sun { position: absolute; width: 60vmin; height: 60vmin; right: -12vmin; top: -14vmin; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 228, 170, .85) 0%, rgba(255, 210, 140, .25) 45%, transparent 70%); animation: breathe 9s ease-in-out infinite; }
 @media (prefers-color-scheme: dark) { .scene__sun { background: radial-gradient(circle, rgba(170, 210, 255, .35) 0%, rgba(120, 170, 220, .08) 45%, transparent 70%); } }
-.scene__flock { position: absolute; top: 6vh; left: 0; width: 100%; height: 30vh; color: var(--forest); opacity: .35; }
-.fly { animation: fly 26s linear infinite; }
-.f2 { animation-duration: 34s; animation-delay: -10s; } .f3 { animation-duration: 30s; animation-delay: -18s; } .f4 { animation-duration: 40s; animation-delay: -5s; }
-.scene__canopy { position: absolute; left: -5%; width: 110%; height: 26vh; bottom: 0; transition: transform .2s linear; }
+/* Beija-flor: o GIF/WebP já bate as asas; aqui ele só paira e passeia devagar perto do sol */
+.scene__hummer { position: absolute; top: calc(var(--safe-top) + 74px); right: 4vw; width: clamp(84px, 13vw, 150px); animation: hover-drift 14s ease-in-out infinite; }
+.scene__hummer img { width: 100%; height: auto; max-width: none; filter: drop-shadow(0 10px 14px rgba(18, 38, 30, .18)); }
+@media (max-width: 720px) { .scene__hummer { top: calc(var(--safe-top) + 64px); right: 3vw; width: 86px; } }
+.scene__canopy { position: absolute; left: -5%; width: 110%; max-width: none; height: 26vh; bottom: 0; transition: transform .2s linear; } /* max-width: none evita o "buraco" à direita (regra global svg { max-width: 100% }) */
 .scene__canopy path { fill: var(--forest); }
 .c3 { bottom: 4vh; opacity: .14; } .c2 { bottom: 1.5vh; opacity: .24; } .c1 { opacity: .4; }
 .c3 path { fill: var(--leaf); }
-@keyframes fly { from { transform: translateX(-120px) translateY(0); } 50% { transform: translateX(220px) translateY(-14px); } to { transform: translateX(560px) translateY(4px); } }
+@keyframes hover-drift { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-18px, -8px) rotate(-3deg); } 50% { transform: translate(-36px, 4px) rotate(0deg); } 75% { transform: translate(-14px, 10px) rotate(2deg); } }
 @keyframes breathe { 50% { transform: scale(1.06); opacity: .85; } }
 
-/* ─── Topbar ─── */
+/* ─── Barra superior ─── */
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
   padding: calc(10px + var(--safe-top)) 18px 10px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   background: color-mix(in srgb, var(--sky-1) 70%, transparent); border-bottom: 1px solid var(--border); }
@@ -93,7 +94,7 @@ a { color: inherit; }
 .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn .dot { position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 2px var(--sky-1); }
 
-/* ─── Layout ─── */
+/* ─── Estrutura das telas ─── */
 main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--safe-bottom)); }
 .screen { animation: enter .45s cubic-bezier(.2, .8, .2, 1); }
 @keyframes enter { from { opacity: 0; transform: translateY(14px); } }
@@ -117,7 +118,7 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .btn--xl { padding: 16px 30px; font-size: 1.1rem; }
 .btn--block { width: 100%; }
 
-/* ─── Home ─── */
+/* ─── Tela inicial ─── */
 .hero { padding: 6vh 4px 0; text-align: left; }
 .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .74rem; font-weight: 700; color: var(--leaf); margin: 0 0 12px; }
 .hero h1 { font-size: clamp(2.3rem, 8vw, 3.8rem); }
@@ -152,7 +153,7 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .answer:active, .answer.chosen { transform: scale(.98); border-color: var(--leaf); background: color-mix(in srgb, var(--leaf) 12%, var(--surface-strong)); }
 .answer.chosen .k { background: var(--leaf); color: #fff; }
 
-/* ─── Reveal ─── */
+/* ─── Revelação da ave ─── */
 .reveal { text-align: center; padding-top: 2vh; }
 .reveal__img { width: min(70vw, 300px); aspect-ratio: 1; margin: 10px auto 18px; border-radius: 50%; overflow: hidden; border: 6px solid #fff; box-shadow: var(--shadow); animation: pop .7s cubic-bezier(.2, 1.4, .3, 1); }
 .reveal__img img { width: 100%; height: 100%; object-fit: cover; }
@@ -227,7 +228,7 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .note:empty { display: none; }
 .credit { font-size: .75rem; color: var(--ink-soft); margin-top: 8px; }
 
-/* ─── Diário ─── */
+/* ─── Minhas personalidades aviárias ─── */
 .diary { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .entry { border-radius: var(--r-md); overflow: hidden; text-decoration: none; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .entry img { aspect-ratio: 1; object-fit: cover; width: 100%; }
@@ -237,7 +238,7 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; }
 .empty span { font-size: 3rem; }
 
-/* ─── Setup ─── */
+/* ─── IA Offline ─── */
 .hw { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: .92rem; }
 .hw dt { color: var(--ink-soft); } .hw dd { margin: 0; font-weight: 600; word-break: break-word; }
 .dl__head, .dl__meta { display: flex; justify-content: space-between; font-size: .88rem; margin: 6px 0; gap: 8px; }
@@ -257,11 +258,11 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .analysis--bipolar { border: 2px solid var(--terracota); }
 .axis__range { position: absolute; top: 0; height: 100%; border-radius: 99px; background: color-mix(in srgb, var(--terracota) 55%, transparent); }
 
-/* ─── Toast ─── */
+/* ─── Avisos rápidos (toast) ─── */
 .toast { position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%); z-index: 50; background: var(--night); color: #fff;
   padding: 12px 20px; border-radius: 99px; font-weight: 600; font-size: .92rem; box-shadow: var(--shadow); animation: enter .3s; max-width: 90vw; }
 
-/* ─── Desktop ─── */
+/* ─── Telas largas (computador) ─── */
 @media (min-width: 900px) {
   main { max-width: 980px; }
   .hero { display: grid; padding-top: 10vh; }
@@ -315,7 +316,10 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .contexts .ico { color: var(--leaf); }
 
 /* ───────── Transparência: onde os dados ficam ───────── */
-.app-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 28px auto 8px; padding: 12px 14px; max-width: 760px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--ink-soft); backdrop-filter: blur(12px); }
+.app-footer { display: block; margin: 28px auto 8px; padding: 12px 14px; max-width: 760px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--ink-soft); backdrop-filter: blur(12px); }
+.app-footer__privacy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.app-footer__privacy[hidden] { display: none; }
+.app-footer__privacy[hidden] + .app-footer__copy { border-top: 0; margin: 0; padding-top: 0; }
 .app-footer span { flex: 1; min-width: 200px; }
 .app-footer .ico { color: var(--leaf); }
 .app-footer a { font-weight: 700; color: var(--leaf); }
@@ -323,3 +327,5 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 18px calc(28vh + var(--sa
 .where h3 { display: flex; align-items: center; gap: 8px; color: var(--leaf); }
 .where__list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
 .where code, .app-footer code { font-size: .82em; background: rgba(46, 125, 91, .1); padding: 1px 5px; border-radius: 6px; }
+.app-footer__copy { flex-basis: 100%; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--border); text-align: center; font-size: .78rem; }
+.app-footer__copy a { font-weight: 700; }

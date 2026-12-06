@@ -1,6 +1,7 @@
 /**
  * Motor do Quiz de Personalidade e Comportamento.
- * - 10 perguntas situacionais, 4 respostas cada.
+ * - QUESTIONS: as 10 perguntas do quiz "Geral" (as outras categorias ficam em
+ *   categories.js e usam as mesmas funções deste arquivo), 4 respostas cada.
  * - Cada resposta soma pesos (−2 a +2) nos 5 eixos:
  *   [Sociabilidade, Energia/Ritmo, Exploração, Estratégia, Expressividade].
  * - O vetor do usuário é normalizado para 0–10 e comparado a cada ave por

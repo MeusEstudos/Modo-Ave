@@ -5,7 +5,7 @@
  *    enriquecidas via pesquisa (comportamento, ecologia, simbolismo, conservação,
  *    vetor de personalidade, arquétipo e atributos visuais para o SD-Turbo).
  * 2. Operações IndexedDB: popular/ler o catálogo, salvar e listar resultados
- *    do quiz ("Diário de Aves") e guardar metadados (ex.: créditos de imagens).
+ *    do quiz ("Minhas personalidades aviárias") e guardar metadados (ex.: créditos de imagens).
  */
 import { AMAZONIA_PANTANAL } from './data/amazoniaPantanal.js';
 import { MATA_ATLANTICA_CERRADO } from './data/mataAtlanticaCerrado.js';
@@ -202,7 +202,7 @@ export async function updateBirdImage(id, image) {
   return txDone(tx);
 }
 
-// ─────────────── Diário de Aves (resultados salvos) ───────────────
+// ─────────────── Minhas personalidades aviárias (resultados salvos) ───────────────
 
 /**
  * @param {object} result { birdId, compat, secondary:[{id,compat}], userVector, answers, artBlob, engine, settings }

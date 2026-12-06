@@ -1,10 +1,12 @@
 /**
  * Modo Ave — Service Worker (nativo, estruturado).
- *  • Precache de 100% do App Shell: HTML, CSS, JS, fontes, ícones, banco de aves e ilustrações.
+ *  • Precache de 100% do App Shell: HTML, CSS, JS, fontes, ícones, banco de aves,
+ *    as 81 fotos embutidas (assets/birds) e o beija-flor animado do fundo.
+ *  • Ao mudar qualquer arquivo do app, aumente VERSION para os aparelhos baixarem a versão nova.
  *  • Cache-first para fotos das aves (Wikimedia Commons) e para o runtime do ONNX (WASM).
  *  • Os pesos do SD-Turbo NÃO passam por aqui: ficam no OPFS (gerenciados por webgpuEngine.js).
  */
-const VERSION = 'v1.6.1';
+const VERSION = 'v1.7.0';
 const SHELL_CACHE = `modo-ave-shell-${VERSION}`;
 const IMAGE_CACHE = 'modo-ave-bird-images-v1';
 const AI_RUNTIME_CACHE = 'modo-ave-ai-runtime-v1';
@@ -14,6 +16,7 @@ const SHELL = [
   './index.html',
   './manifest.json',
   './favicon.svg?v=2',
+  './assets/beija-flor.webp',
   './icons/icon-192.png?v=2',
   './icons/icon-512.png?v=2',
   './icons/icon-maskable-512.png?v=2',

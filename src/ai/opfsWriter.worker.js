@@ -14,7 +14,7 @@ self.onmessage = async (e) => {
       const root = await navigator.storage.getDirectory();
       const d = await root.getDirectoryHandle(dir, { create: true });
       const fh = await d.getFileHandle(name, { create: true });
-      if (handle) { try { handle.close(); } catch { /* ignore */ } }
+      if (handle) { try { handle.close(); } catch { /* sem efeito: pode ignorar */ } }
       handle = await fh.createSyncAccessHandle();
       result = handle.getSize();
     } else if (cmd === 'write') {

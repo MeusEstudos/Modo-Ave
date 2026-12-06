@@ -57,7 +57,7 @@ export async function detectHardware() {
       report.quotaGB = est.quota ? est.quota / 1e9 : null;
       report.usageGB = est.usage ? est.usage / 1e9 : null;
     }
-  } catch { /* ignore */ }
+  } catch { /* sem efeito: pode ignorar */ }
 
   if (!('gpu' in navigator)) {
     report.reasons.push('Este navegador não expõe WebGPU (navigator.gpu).');
@@ -74,7 +74,7 @@ export async function detectHardware() {
         try {
           const info = adapter.info || (adapter.requestAdapterInfo && await adapter.requestAdapterInfo());
           if (info) report.adapterInfo = [info.vendor, info.architecture, info.description].filter(Boolean).join(' · ');
-        } catch { /* ignore */ }
+        } catch { /* sem efeito: pode ignorar */ }
       }
     } catch (e) {
       report.reasons.push('Falha ao solicitar o GPUAdapter: ' + e.message);
@@ -120,7 +120,7 @@ class OpfsWriter {
       this.mode = 'worker';
       return keep ? size : 0;
     } catch (e) {
-      // Fallback: createWritable (main thread)
+      // Alternativa: createWritable, na thread principal
       if (this.worker) { this.worker.terminate(); this.worker = null; }
       const dir = await modelDir();
       const fh = await dir.getFileHandle(name, { create: true });
@@ -232,7 +232,7 @@ export class ModelManager {
       st = await this.status();
       this.onProgress({ loaded: st.loaded, total: st.total, speed: 0, state: st.complete ? 'complete' : 'paused' });
     } catch (e) {
-      try { await writer.close(); } catch { /* ignore */ }
+      try { await writer.close(); } catch { /* sem efeito: pode ignorar */ }
       const paused = e.name === 'AbortError';
       this.onProgress({ loaded, total: this.totalBytes(), speed: 0, state: paused ? 'paused' : 'error', error: paused ? null : e.message });
       if (!paused) throw e;
@@ -250,7 +250,7 @@ export class ModelManager {
     const root = await navigator.storage.getDirectory();
     try { await root.removeEntry(OPFS_DIR, { recursive: true }); } catch { /* inexistente */ }
     this.state = {}; saveState(this.state);
-    try { await caches.delete(AI_RUNTIME_CACHE); } catch { /* ignore */ }
+    try { await caches.delete(AI_RUNTIME_CACHE); } catch { /* sem efeito: pode ignorar */ }
     releaseSessions();
   }
 
@@ -457,7 +457,7 @@ async function getSession(manager, id, onStatus) {
 /** Libera sessões ONNX e a memória de GPU associada. */
 export async function releaseSessions(ids = Object.keys(sessions)) {
   for (const id of ids) {
-    if (sessions[id]) { try { await sessions[id].release(); } catch { /* ignore */ } delete sessions[id]; }
+    if (sessions[id]) { try { await sessions[id].release(); } catch { /* sem efeito: pode ignorar */ } delete sessions[id]; }
   }
 }
 
@@ -481,7 +481,7 @@ function timestepTensor(o, type, t) {
   return new o.Tensor('float32', Float32Array.from([t]), [1]);
 }
 /** Libera tensores da GPU imediatamente (evita falta de memória no celular). */
-const dispose = (...ts) => ts.forEach((t) => { try { t?.dispose?.(); } catch { /* ignore */ } });
+const dispose = (...ts) => ts.forEach((t) => { try { t?.dispose?.(); } catch { /* sem efeito: pode ignorar */ } });
 
 // ───────────────────────────── Pipeline SD-Turbo Img2Img ─────────────────────────────
 

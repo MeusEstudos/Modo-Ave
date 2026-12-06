@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0B1922" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
 
-  <!-- PWA -->
+  <!-- PWA: manifesto, cores e ícones -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png?v=2" type="image/png" sizes="192x192">
@@ -19,7 +19,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Modo Ave">
 
-  <!-- Open Graph / Social -->
+  <!-- Prévia do link nas redes (Open Graph e Twitter) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Modo Ave">
   <meta property="og:title" content="Modo Ave — Descubra qual ave habita em você">
@@ -43,18 +43,12 @@
   <link rel="modulepreload" href="src/main.js">
 </head>
 <body>
-  <!-- Fundo vivo: céu, sol, copas em camadas (parallax) e aves em voo -->
+  <!-- Fundo vivo: céu, sol, beija-flor em voo e copas em camadas (parallax) -->
   <div class="scene" aria-hidden="true">
     <div class="scene__sky"></div>
     <div class="scene__sun"></div>
-    <svg class="scene__flock" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
-      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2">
-        <path class="fly f1" d="M40 60 q10 -10 20 0 q10 -10 20 0"/>
-        <path class="fly f2" d="M120 40 q7 -7 14 0 q7 -7 14 0"/>
-        <path class="fly f3" d="M300 80 q9 -9 18 0 q9 -9 18 0"/>
-        <path class="fly f4" d="M220 30 q6 -6 12 0 q6 -6 12 0"/>
-      </g>
-    </svg>
+    <!-- Beija-flor animado (WebP com transparência) pairando perto do sol -->
+    <div class="scene__hummer"><img src="assets/beija-flor.webp" alt="" width="180" height="200" decoding="async"></div>
     <svg class="scene__canopy c3" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V160q60-70 130-30t140-40q70-50 150 10t150-20q90-60 170 10t160-30q80-40 150 20t150 0V300Z"/></svg>
     <svg class="scene__canopy c2" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V190q80-60 160-10t160-30q90-50 170 20t170-10q80-40 160 20t180-20q60-20 200 30V300Z"/></svg>
     <svg class="scene__canopy c1" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 300V230q70-50 150-10t170-20q100-40 190 20t180-10q90-30 170 20t180-10q70-20 160 10V300Z"/></svg>
@@ -80,7 +74,7 @@
   </header>
 
   <main id="app">
-    <!-- ───────── HOME ───────── -->
+    <!-- ───────── INÍCIO ───────── -->
     <section class="screen" id="screen-home" data-screen="home">
       <div class="hero">
         <p class="eyebrow">Quiz de personalidade · IA no seu aparelho</p>
@@ -103,7 +97,7 @@
       <div class="hero__birds" id="heroBirds" aria-hidden="true"></div>
     </section>
 
-    <!-- ───────── QUIZ ───────── -->
+    <!-- ───────── QUIZ (categorias e perguntas) ───────── -->
     <section class="screen" id="screen-quiz" data-screen="quiz" hidden>
       <!-- Escolha da categoria (trabalho, amor, família…) e quizzes em andamento -->
       <div class="quiz-picker" id="quizPicker">
@@ -120,7 +114,7 @@
           <div class="quiz__meta">
             <div class="quiz__info"><span class="quiz__cat" id="quizCat"></span><span class="quiz__count" id="quizCount">Pergunta 1 de 10</span></div>
             <div class="progress" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress__bar" id="quizProgress"></div></div>
-            <div class="quiz__left" id="quizLeft">Faltam 10 perguntas</div>
+            <div class="quiz__left" id="quizLeft"></div>
           </div>
         </div>
         <div class="quiz__stage" id="quizStage" aria-live="polite"></div>
@@ -131,12 +125,12 @@
       </div>
     </section>
 
-    <!-- ───────── REVEAL ───────── -->
+    <!-- ───────── REVELAÇÃO DA AVE ───────── -->
     <section class="screen" id="screen-reveal" data-screen="reveal" hidden>
       <div class="reveal" id="revealBox"></div>
     </section>
 
-    <!-- ───────── PHOTO ───────── -->
+    <!-- ───────── FOTO / SELFIE ───────── -->
     <section class="screen" id="screen-photo" data-screen="photo" hidden>
       <div class="card glass photo">
         <h2>Sua selfie para a arte</h2>
@@ -180,7 +174,7 @@
       </div>
     </section>
 
-    <!-- ───────── GENERATING ───────── -->
+    <!-- ───────── GERANDO A ARTE ───────── -->
     <section class="screen" id="screen-generating" data-screen="generating" hidden>
       <div class="generating">
         <div class="loader-bird" aria-hidden="true">
@@ -192,12 +186,12 @@
       </div>
     </section>
 
-    <!-- ───────── REPORT ───────── -->
+    <!-- ───────── RELATÓRIO ───────── -->
     <section class="screen" id="screen-report" data-screen="report" hidden>
       <article class="report" id="reportBox"></article>
     </section>
 
-    <!-- ───────── DIARY ───────── -->
+    <!-- ───────── MINHAS PERSONALIDADES AVIÁRIAS ───────── -->
     <section class="screen" id="screen-diary" data-screen="diary" hidden>
       <div class="section-head">
         <h2>Minhas personalidades aviárias</h2>
@@ -207,7 +201,7 @@
       <div class="diary" id="diaryList"></div>
     </section>
 
-    <!-- ───────── SETUP (IA OFFLINE) ───────── -->
+    <!-- ───────── IA OFFLINE (download do modelo) ───────── -->
     <section class="screen" id="screen-setup" data-screen="setup" hidden>
       <div class="section-head">
         <h2>IA Offline</h2>
@@ -287,9 +281,12 @@
     </section>
     <!-- Rodapé presente em todas as telas: lembra onde ficam os dados -->
     <footer class="app-footer">
-      <i data-icon="lock"></i>
-      <span>Seus dados ficam salvos só neste aparelho, no armazenamento do navegador (IndexedDB e localStorage). Sem cadastro e sem servidor.</span>
-      <a href="#dados">Ver onde</a>
+      <div class="app-footer__privacy">
+        <i data-icon="lock"></i>
+        <span>Seus dados ficam salvos só neste aparelho, no armazenamento do navegador (IndexedDB e localStorage). Sem cadastro e sem servidor.</span>
+        <a href="#dados">Ver onde</a>
+      </div>
+      <p class="app-footer__copy">Todos os direitos reservados © <a href="https://www.linkedin.com/in/marinamicas/" target="_blank" rel="noopener">Marina Micas Jardim</a> 2026</p>
     </footer>
   </main>
 

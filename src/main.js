@@ -1,6 +1,8 @@
 /**
  * Modo Ave — controlador da aplicação (SPA com rotas por hash).
- * Jornada: Quiz → Revelação → Selfie → Fusão com IA local → Relatório + Cartão → Minhas personalidades aviárias.
+ * Jornada: Escolha da categoria → Quiz (com progresso salvo) → Revelação → Selfie →
+ * Fusão com IA local → Relatório + Cartão → Minhas personalidades aviárias (com análise geral).
+ * Também cuida das telas "IA Offline" (download do modelo) e "Seus dados" (transparência).
  */
 import { AXES, BIRDS, BIRDS_BY_ID, seedBirds, getAllBirds, saveResult, listResults, getResult, deleteResult } from './db/birdsDatabase.js';
 import { resolveImageMap, prefetchImages, countCachedImages, getBirdDrawable, getImageCredits, bundledCount } from './db/imageResolver.js';
@@ -63,8 +65,9 @@ async function route() {
   if (name === 'report' && !param && !state.art) name = 'home';
   if (name !== 'photo') stopCamera();
   for (const s of SCREENS) $(`#screen-${s}`).hidden = s !== name;
-  // O rodapé de privacidade some na própria tela de dados e durante a geração da arte
-  $('.app-footer').hidden = ['dados', 'generating'].includes(name);
+  // O rodapé fica em todas as telas; o aviso de privacidade some só na própria tela de dados
+  // (onde seria repetido) e durante a geração da arte. O copyright aparece sempre.
+  $('.app-footer__privacy').hidden = ['dados', 'generating'].includes(name);
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (name === 'quiz') startQuiz(param);
   if (name === 'home') renderResumeBanner();
@@ -532,7 +535,7 @@ async function renderReport(saved = null) {
     drawCardPreview(bird, data.compat);
   }));
   $('#shareBtn').addEventListener('click', async () => {
-    const r = await shareCard(state.cardCanvas, bird);
+    const r = await shareCard(state.cardCanvas, bird, cat);
     if (r === 'downloaded') toast('Cartão baixado! Compartilhe pela galeria.');
   });
   $('#downloadBtn').addEventListener('click', async () => downloadBlob(await canvasToBlob(state.cardCanvas), `modo-ave-${bird.id}-${state.cardFormat}.png`));
@@ -764,7 +767,7 @@ modelManager.onProgress = (p) => {
 $('#dlStart').addEventListener('click', async () => {
   const hw = await getHardware();
   if (hw.quotaGB && hw.quotaGB - (hw.usageGB || 0) < 3) toast('Pouco espaço livre — o download precisa de ~2,6 GB.');
-  if (navigator.storage?.persist) { try { await navigator.storage.persist(); } catch { /* ignore */ } }
+  if (navigator.storage?.persist) { try { await navigator.storage.persist(); } catch { /* sem efeito: pode ignorar */ } }
   $('#dlStart').hidden = true;
   $('#dlPause').hidden = false;
   modelManager.download().catch((e) => toast('Falha no download: ' + e.message, 4000)).finally(refreshModelStatus);

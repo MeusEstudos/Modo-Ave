@@ -1,6 +1,6 @@
 # Modo Ave
 
-![Modo Ave: descubra qual ave habita em você](og-thumbnail-v3.jpg)
+[![Modo Ave: descubra qual ave habita em você](og-thumbnail-v3.jpg)](https://meusestudos.github.io/ModoAve/)
 
 > **Descubra qual ave habita em você.** E dê risada no caminho.
 
@@ -31,7 +31,9 @@ O Modo Ave é um **PWA (Progressive Web App) offline-first** de entretenimento e
 9. [Rodar localmente](#rodar-localmente)
 10. [Publicação (GitHub Pages)](#publicação-github-pages)
 11. [Compatibilidade](#compatibilidade)
-12. [Créditos e licenças](#créditos-e-licenças)
+12. [Guia de manutenção manual](#guia-de-manutenção-manual)
+13. [Créditos e licenças](#créditos-e-licenças)
+14. [Autoria](#autoria)
 
 ---
 
@@ -68,6 +70,10 @@ Escolha a categoria → Quiz (8 a 10 perguntas) → Sua ave + % de afinidade →
 | Offline | Depois do primeiro acesso, tudo funciona sem internet (o modelo de IA, depois de baixado) |
 | Instalação | Manifesto completo, ícones, atalhos e tela cheia (standalone) |
 | Tema | Claro e escuro automáticos, layout mobile-first e responsivo |
+| Cenário | Céu, sol, copas de árvores em camadas com parallax e um beija-flor animado (WebP com transparência) pairando no topo |
+| Ícones | Ícones SVG próprios (sem emojis), que seguem a cor do tema |
+| Rodapé | Em todas as telas: aviso de onde ficam os dados e "Todos os direitos reservados © Marina Micas Jardim 2026" com link para o LinkedIn |
+| Prévia do link | Imagem Open Graph 1200×630 em JPEG leve (~60 KB), com o ícone centralizado para funcionar no recorte quadrado do WhatsApp |
 
 ## Privacidade: onde cada dado fica
 
@@ -150,6 +156,7 @@ sw.js                        service worker: cache offline
 favicon.svg                  ícone vetorial (metade pessoa, metade arara)
 icons/  og-thumbnail-v3.jpg     ícones PNG e imagem social, gerados a partir do SVG
 assets/birds/*.webp          fotos embutidas das aves (licenças livres)
+assets/beija-flor.webp       beija-flor animado do fundo (convertido do GIF enviado pela autora)
 fonts/  vendor/              fontes e bibliotecas locais
 src/
   main.js                    controlador da SPA (rotas por hash, telas, eventos)
@@ -179,7 +186,7 @@ scripts/
 .github/workflows/           automação do download das fotos
 ```
 
-Todo o código está comentado em português brasileiro.
+Todo o código está comentado em português brasileiro: cada arquivo abre com um bloco explicando o papel dele, e as funções têm comentários JSDoc.
 
 ## IA local: WebGPU + SD-Turbo
 
@@ -235,6 +242,32 @@ O site é estático e publicado do branch `main` (raiz) pelo GitHub Pages. O arq
 | Safari (iOS/macOS) | Sim | Parcial: depende da versão com WebGPU; senão usa o fallback |
 | Firefox | Sim | Parcial: WebGPU ainda limitado; usa o fallback |
 
+## Guia de manutenção manual
+
+Não há etapa de build: cada arquivo é servido como está. Depois de qualquer mudança, teste localmente (seção "Rodar localmente"), **aumente `VERSION` em `sw.js`** e envie ao `main`.
+
+| Quero… | Onde mexer | Observações |
+|---|---|---|
+| Corrigir texto de uma ave | `src/db/data/*.js` | Campos curtos: `n` (nome), `sci`, `bioma`, `tam`, `peso`, `dieta`, `habitat`, `social`, `voz`, `forrageio`, `ninho`, `papel`, `curiosidades`, `simbolismo`, `status`, `arq` (arquétipo), `tracos`, `essencia`, `sombra`, `cores`, `visual`, `cenario`, `forma` |
+| Ajustar o vetor de uma ave | campo `v: [soc, energia, exploração, estratégia, expressividade]` | Valores de 0 a 10. Evite duas aves com o mesmo vetor |
+| Mudar meme, green flag ou red flag | `src/db/data/memes.js` | Chave = `id` da ave |
+| Adicionar uma ave | `src/db/data/*.js` + `memes.js` | Crie o registro com um `id` único, adicione o meme e aumente `CATALOG_VERSION` em `birdsDatabase.js` para o IndexedDB ser atualizado. Para a foto, rode o workflow "Embutir fotos das aves" (ou `node scripts/fetch-bird-images.mjs`) |
+| Trocar a foto de uma ave | `assets/birds/<id>.webp` + `src/db/birdImages.js` | Use só fotos com licença livre e atualize autor/licença/link em `birdImages.js`. No script, o mapa `OVERRIDES` força uma busca específica |
+| Mudar perguntas do quiz geral | `QUESTIONS` em `src/quiz/quizEngine.js` | Cada resposta tem `w: [5 pesos de −2 a +2]`, na ordem dos eixos |
+| Criar ou editar uma categoria | `CATEGORIES` em `src/quiz/categories.js` | Campos: `id`, `label`, `icon` (nome em `src/ui/icons.js`), `blurb`, `eyebrow`, `cardLabel`, `prefix`, `questions`, `poles` (frase-meme do lado baixo e alto de cada eixo) |
+| Mudar textos da análise geral | `analyzeCollection` em `src/quiz/quizEngine.js` | Limites: amplitude ≥ 5 (bipolar), ≥ 3 (migratório) |
+| Novo ícone | `PATHS` em `src/ui/icons.js` | Traço SVG em grade 24×24, `currentColor`. No HTML use `<i data-icon="nome"></i>`; no JS, `ic('nome')` |
+| Cores, fontes e espaçamentos | variáveis no topo de `src/styles/main.css` | Há um bloco para o modo escuro |
+| Trocar o beija-flor do fundo | `assets/beija-flor.webp` + `.scene__hummer` em `main.css` | WebP animado com transparência, ~180 px de largura. Mantenha o arquivo abaixo de ~300 KB |
+| Mudar o ícone do app | `favicon.svg` e depois `node scripts/generate-icons.mjs` | O script regera `icons/*.png` e a imagem de prévia. Se a imagem de prévia mudar, troque o nome do arquivo (ex.: `-v4`) em `index.html`, `manifest.json`, `sw.js` e aqui, para furar o cache das redes sociais |
+| Rodapé e direitos autorais | `<footer class="app-footer">` em `index.html` | |
+| Endereço do site mudou (repositório renomeado) | `APP_URL` em `src/ui/cardGenerator.js` e as meta tags `og:*`/`twitter:*` em `index.html` | O QR Code e o texto de compartilhamento usam `APP_URL` |
+| Novo local de armazenamento | `renderDataReport` em `src/main.js`, a tela "Seus dados" em `index.html` e a tabela de privacidade deste README | Mantenha a transparência: tudo o que for salvo precisa aparecer nos três lugares |
+
+**Chaves de armazenamento** (não mude sem migrar os dados): IndexedDB `modo-ave` (`birds`, `results`, `meta`), localStorage `modo-ave.model-state.v1` e `modo-ave.quiz-progress.v1`, OPFS `modo-ave-sd-turbo/`, caches `modo-ave-shell-<VERSION>`, `modo-ave-bird-images-v1` e `modo-ave-ai-runtime-v1`.
+
+**Checklist antes de publicar:** fazer um quiz completo; pausar e retomar um quiz; gerar a arte com uma foto; salvar dois resultados e ver a análise geral; abrir "Seus dados"; recarregar sem internet (aba Network › Offline) para conferir o modo offline; olhar no celular (ou em 390 px de largura) e no modo escuro.
+
 ## Créditos e licenças
 
 - **Código:** licença MIT (veja `LICENSE`).
@@ -243,3 +276,8 @@ O site é estático e publicado do branch `main` (raiz) pelo GitHub Pages. O arq
 - **Bibliotecas:** ONNX Runtime Web (MIT, Microsoft), qrcode-generator (MIT, Kazuhiko Arase).
 - **Fontes:** Plus Jakarta Sans e Playfair Display (SIL Open Font License).
 - **Dados:** listas originais da autora do projeto, enriquecidas com Wikiaves, Wikipédia, BirdLife International/IUCN e ICMBio.
+- **Beija-flor animado:** GIF fornecido pela autora do projeto, convertido para WebP animado.
+
+## Autoria
+
+Todos os direitos reservados © [Marina Micas Jardim](https://www.linkedin.com/in/marinamicas/) 2026.

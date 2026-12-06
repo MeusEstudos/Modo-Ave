@@ -6,13 +6,13 @@
  */
 import qrcode from '../../vendor/qrcode.mjs';
 
-/** URL pública do app (usada no QR Code e no rodapé do cartão). */
-export const APP_URL = (() => {
-  try {
-    const u = new URL('./', location.href);
-    return u.origin + u.pathname;
-  } catch { return 'https://meusestudos.github.io/ModoAve/'; }
-})();
+/**
+ * URL pública do app (usada no QR Code, no rodapé do cartão e no texto de
+ * compartilhamento). É fixa de propósito: mesmo testando em localhost, o QR
+ * e o link compartilhado sempre levam ao site publicado. Se o repositório
+ * mudar de nome, atualize aqui e nas meta tags og:* do index.html.
+ */
+export const APP_URL = 'https://meusestudos.github.io/ModoAve/';
 
 const BIOME_SKY = {
   'Amazônia': ['#0E3B2C', '#1E6B4A', '#7FC8A0'],
@@ -323,14 +323,20 @@ export async function renderCard({ art, bird, compat, format = 'stories', label 
 /** Converte um canvas em Blob (PNG ou JPEG). */
 export const canvasToBlob = (c, type = 'image/png', q = 0.95) => new Promise((r) => c.toBlob(r, type, q));
 
-/** Compartilha via Web Share API (com arquivo) ou faz download como fallback. */
-export async function shareCard(canvas, bird) {
+/**
+ * Compartilha o cartão pela Web Share API (com o arquivo PNG) ou, se o
+ * navegador não suportar, faz o download como alternativa.
+ * @param {HTMLCanvasElement} canvas cartão já renderizado
+ * @param {object} bird ave do resultado
+ * @param {object|null} category categoria do quiz (muda o título e o texto)
+ */
+export async function shareCard(canvas, bird, category = null) {
   const blob = await canvasToBlob(canvas);
   const file = new File([blob], `modo-ave-${bird.id}.png`, { type: 'image/png' });
   const data = {
     files: [file],
-    title: `Minha ave interior: ${bird.nomePopular}`,
-    text: `Sou ${bird.arquetipo} — ${bird.nomePopular} (${bird.nomeCientifico}). Descubra qual ave habita em você: ${APP_URL}`
+    title: `${category && category.id !== 'geral' ? category.prefix + ', sou' : 'Minha ave interior:'} ${bird.nomePopular}`,
+    text: `${category && category.id !== 'geral' ? category.prefix + ', sou' : 'Sou'} ${bird.arquetipo}: ${bird.nomePopular} (${bird.nomeCientifico}). Descubra qual ave habita em você: ${APP_URL}`
   };
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share(data); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
