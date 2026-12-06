@@ -1,21 +1,32 @@
-MIT License
+Modo Ave
+Copyright © 2026 Marina Micas Jardim. Todos os direitos reservados.
+https://www.linkedin.com/in/marinamicas/
 
-Copyright (c) 2026 MeusEstudos
+Este software, incluindo o código-fonte, o design, os textos, os quizzes, as
+descrições e memes das aves, os ícones e a identidade visual do Modo Ave, é
+propriedade de Marina Micas Jardim e está protegido pela legislação de direitos
+autorais (Lei nº 9.610/1998 e tratados internacionais).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Nenhuma parte deste projeto pode ser copiada, modificada, distribuída,
+publicada, sublicenciada, vendida ou usada para criar obras derivadas, no todo
+ou em parte, sem autorização prévia e por escrito da titular.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+É permitido apenas acessar e usar o aplicativo publicado em
+https://meusestudos.github.io/ModoAve/ para uso pessoal e não comercial.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIAS DE
+QUALQUER TIPO.
+
+-------------------------------------------------------------------------------
+Componentes de terceiros (continuam sob as licenças dos seus autores)
+-------------------------------------------------------------------------------
+- ONNX Runtime Web (vendor/ort/): © Microsoft Corporation, licença MIT.
+- qrcode-generator (vendor/qrcode.mjs): © 2009 Kazuhiko Arase, licença MIT.
+- Fontes Plus Jakarta Sans e Playfair Display (fonts/): SIL Open Font License 1.1.
+- Fotos das aves (assets/birds/): Wikimedia Commons e iNaturalist, sob as
+  licenças livres indicadas para cada foto em src/db/birdImages.js e na tela
+  "IA Offline › Créditos" do app (CC BY, CC BY-SA, CC0 ou domínio público).
+- Modelo SD-Turbo (baixado sob demanda, não incluído no repositório):
+  © Stability AI, sob a licença da Stability AI.
+Os avisos de direitos autorais desses componentes foram mantidos nos próprios
+arquivos e não são alterados por esta licença.

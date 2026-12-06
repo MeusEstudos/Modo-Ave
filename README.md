@@ -270,7 +270,7 @@ Não há etapa de build: cada arquivo é servido como está. Depois de qualquer 
 
 ## Créditos e licenças
 
-- **Código:** licença MIT (veja `LICENSE`).
+- **Modo Ave (código, design, textos, quizzes, memes, ícones e identidade visual):** © 2026 Marina Micas Jardim, **todos os direitos reservados** (veja `LICENSE`). Não é permitido copiar, modificar, redistribuir ou criar obras derivadas sem autorização por escrito. Os componentes de terceiros abaixo continuam sob as licenças dos seus autores.
 - **Fotos das aves:** Wikimedia Commons e iNaturalist, só com licenças livres (CC BY, CC BY-SA, CC0 ou domínio público). Autor, licença e link da fonte de cada foto aparecem no app (tela IA Offline › Créditos) e em `src/db/birdImages.js`.
 - **Modelo SD-Turbo:** © Stability AI, sob a licença da Stability AI (uso não comercial e Community License). Leia os termos antes de qualquer uso comercial.
 - **Bibliotecas:** ONNX Runtime Web (MIT, Microsoft), qrcode-generator (MIT, Kazuhiko Arase).
